@@ -1,8 +1,10 @@
 "use client";
 import AuthGate,{useAuthSession} from "@/components/AuthGate";
-import {useCallback,useEffect,useMemo,useState} from "react";
-import {collection,getDocs,query,where,doc,updateDoc} from "firebase/firestore";
-import {firestore} from "@/lib/firebase";
+import {useCallback,useEffect,useState} from "react";
+import {collection,getDocs,query,where,doc,updateDoc,setDoc} from "firebase/firestore";
+import {initializeApp,getApps} from "firebase/app";
+import {getAuth,createUserWithEmailAndPassword,deleteUser,sendPasswordResetEmail,signOut} from "firebase/auth";
+import {firebaseApp,firestore} from "@/lib/firebase";
 import {LogOut,RefreshCw,Building2,Users,BarChart3,Utensils,Receipt,ShieldCheck,Plus,Power,KeyRound,Save,ArrowLeft,Store} from "lucide-react";
 
 type BranchRow={id:string;name:string;branchCode?:string;active?:boolean};
@@ -10,6 +12,8 @@ type StaffRow={uid:string;displayName?:string;email?:string;role:string;branchId
 type MenuRow={id:string;name:string;category?:string;price:number;available?:boolean;branchId:string};
 type DataRow={id:string;[key:string]:any};
 const branchNames:Record<string,string>={"village-kitchen-1":"Village Kitchen 1","village-kitchen-2":"Village Kitchen 2"};
+const provisioningApp=getApps().find(app=>app.name==="staff-provisioning")||initializeApp(firebaseApp.options,"staff-provisioning");
+const provisioningAuth=getAuth(provisioningApp);
 const money=(n:number)=>"₦"+Math.round(n||0).toLocaleString("en-NG");
 const panel:React.CSSProperties={background:"#111713",border:"1px solid #26352b",borderRadius:15,padding:18};
 const field:React.CSSProperties={width:"100%",minHeight:44,padding:"10px 12px",borderRadius:9,border:"1px solid #35453a",background:"#0b100d",color:"#fff",boxSizing:"border-box"};
@@ -46,14 +50,14 @@ function DirectorWorkspace(){
  const loadBranch=useCallback(async(id:string)=>{
   if(!id)return;setLoading(true);setError("");
   try{
-   const [staffData,menuSnap,ordersSnap,expensesSnap,inventorySnap]=await Promise.all([
-    api("/api/director/staff?branchId="+encodeURIComponent(id)),
+   const [staffSnap,menuSnap,ordersSnap,expensesSnap,inventorySnap]=await Promise.all([
+    getDocs(query(collection(firestore,"users"),where("branchId","==",id),where("role","in",["Manager","Waiter"]))),
     getDocs(query(collection(firestore,"menuItems"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"orders"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"expenses"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"inventory"),where("branchId","==",id)))
    ]);
-   setStaff(staffData.staff||[]);
+   setStaff(staffSnap.docs.map(d=>({uid:d.id,...d.data()} as StaffRow)));
    setMenu(menuSnap.docs.map(d=>({id:d.id,...d.data()} as MenuRow)));
    setOrders(ordersSnap.docs.map(d=>({id:d.id,...d.data()} as DataRow)));
    setExpenses(expensesSnap.docs.map(d=>({id:d.id,...d.data()} as DataRow)));
@@ -69,11 +73,13 @@ function DirectorWorkspace(){
  const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount??0),0);
  const today=new Date().toISOString().slice(0,10);
  const todaySales=paidOrders.filter(o=>String(o.createdAt||o.date||"").slice(0,10)===today).reduce((s,o)=>s+Number(o.amount??o.total??o.totalAmount??0),0);
- async function createStaff(e:React.FormEvent){e.preventDefault();if(!selected)return;setSaving(true);setError("");try{
-  const result=await api("/api/director/staff",{method:"POST",body:JSON.stringify({...draft,branchId:selected})});
-  setNotice(result.message);setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
- }catch(e){setError(e instanceof Error?e.message:"Could not create staff account.");}finally{setSaving(false);}}
- async function staffAction(uid:string,action:string,temporaryPin?:string){setSaving(true);setError("");try{const r=await api("/api/director/staff",{method:"PATCH",body:JSON.stringify({uid,action,temporaryPin})});setNotice(r.message);setPinReset(null);await loadBranch(selected);}catch(e){setError(e instanceof Error?e.message:"Staff update failed.");}finally{setSaving(false);}}
+ async function createStaff(e:React.FormEvent){e.preventDefault();if(!selected)return;setSaving(true);setError("");let createdUser:import("firebase/auth").User|null=null;try{
+  if(!/^\\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
+  const credential=await createUserWithEmailAndPassword(provisioningAuth,draft.email.trim().toLowerCase(),draft.temporaryPin);createdUser=credential.user;
+  await setDoc(doc(firestore,"users",credential.user.uid),{email:draft.email.trim().toLowerCase(),displayName:draft.displayName.trim(),role:draft.role,branchId:selected,active:true,mustChangePin:true,createdAt:new Date().toISOString()});
+  await signOut(provisioningAuth);setNotice("Staff account created. Share the temporary six-digit PIN privately; staff must change it at first sign-in.");setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
+ }catch(e){if(createdUser)await deleteUser(createdUser).catch(()=>undefined);setError(e instanceof Error?e.message:"Could not create staff account.");}finally{setSaving(false);}}
+ async function staffAction(uid:string,action:string){setSaving(true);setError("");try{const ref=doc(firestore,"users",uid);if(action==="deactivate"||action==="activate"){await updateDoc(ref,{active:action==="activate"});setNotice(action==="activate"?"Staff account activated.":"Staff account deactivated. They will be blocked at their next sign-in.");}else if(action==="reset-pin"){const person=staff.find(s=>s.uid===uid);if(!person?.email)throw new Error("Staff email address is missing.");await sendPasswordResetEmail(provisioningAuth,person.email);setNotice("Password reset email sent. Staff can use it to set a new six-digit PIN.");}setPinReset(null);await loadBranch(selected);}catch(e){setError(e instanceof Error?e.message:"Staff update failed.");}finally{setSaving(false);}}
  async function savePrice(item:MenuRow){setSaving(true);setError("");try{const price=Number(priceDraft[item.id]);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid price.");await updateDoc(doc(firestore,"menuItems",item.id),{price,updatedAt:new Date().toISOString(),updatedBy:user!.uid});setMenu(p=>p.map(m=>m.id===item.id?{...m,price}:m));setNotice("Price updated for "+item.name+".");}catch(e){setError(e instanceof Error?e.message:"Price update failed. Check the menu document branch permissions.");}finally{setSaving(false);}}
  const nav=[{id:"overview",label:"Overview",icon:BarChart3},{id:"staff",label:"Staff",icon:Users},{id:"menu",label:"Menu & prices",icon:Utensils},{id:"sales",label:"Sales",icon:Store},{id:"expenses",label:"Expenses & stock",icon:Receipt}] as const;
  return <main style={{minHeight:"100vh",background:"#080b09",color:"#f3f7f4",fontFamily:"Arial,sans-serif",padding:18}}>
@@ -104,7 +110,7 @@ function DirectorWorkspace(){
       <label style={{fontSize:12,color:"#aab7ad"}}>Temporary six-digit PIN<input required inputMode="numeric" type="password" maxLength={6} value={draft.temporaryPin} onChange={e=>setDraft(p=>({...p,temporaryPin:e.target.value.replace(/\D/g,"").slice(0,6)}))} style={{...field,marginTop:6}}/></label>
       <div style={{gridColumn:"1/-1",display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><button disabled={saving} style={primary}>{saving?"Creating…":"Create staff account"}</button><span style={{fontSize:12,color:"#aab7ad"}}>Staff must change this PIN on first sign-in. Share it privately.</span></div>
      </form>}
-     <div style={{overflowX:"auto",marginTop:18}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr>{["STAFF","EMAIL","ROLE","STATUS","ACTIONS"].map(x=><th key={x} style={{textAlign:"left",padding:11,borderBottom:"1px solid #35453a",color:"#aab7ad"}}>{x}</th>)}</tr></thead><tbody>{staff.map(s=><tr key={s.uid}><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.displayName||"Staff member"}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.email}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.role}</td><td style={{padding:11,borderBottom:"1px solid #26352b",color:s.active?"#a4e6ae":"#ffaaa4"}}>{s.active?"Active":"Inactive"}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}><div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button style={secondary} onClick={()=>setPinReset({uid:s.uid,pin:""})}><KeyRound size={14}/> Reset PIN</button><button style={secondary} onClick={()=>void staffAction(s.uid,s.active?"deactivate":"activate")}><Power size={14}/>{s.active?"Disable":"Enable"}</button></div></td></tr>)}</tbody></table>{!staff.length&&<p style={{color:"#aab7ad",padding:10}}>No staff accounts assigned to this restaurant yet.</p>}</div>
+     <div style={{overflowX:"auto",marginTop:18}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr>{["STAFF","EMAIL","ROLE","STATUS","ACTIONS"].map(x=><th key={x} style={{textAlign:"left",padding:11,borderBottom:"1px solid #35453a",color:"#aab7ad"}}>{x}</th>)}</tr></thead><tbody>{staff.map(s=><tr key={s.uid}><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.displayName||"Staff member"}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.email}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}>{s.role}</td><td style={{padding:11,borderBottom:"1px solid #26352b",color:s.active?"#a4e6ae":"#ffaaa4"}}>{s.active?"Active":"Inactive"}</td><td style={{padding:11,borderBottom:"1px solid #26352b"}}><div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button style={secondary} onClick={()=>void staffAction(s.uid,"reset-pin")}><KeyRound size={14}/> Send PIN reset email</button><button style={secondary} onClick={()=>void staffAction(s.uid,s.active?"deactivate":"activate")}><Power size={14}/>{s.active?"Disable":"Enable"}</button></div></td></tr>)}</tbody></table>{!staff.length&&<p style={{color:"#aab7ad",padding:10}}>No staff accounts assigned to this restaurant yet.</p>}</div>
      {pinReset&&<div style={{marginTop:14,padding:14,border:"1px solid #52634f",borderRadius:10}}><b>Set a temporary PIN</b><input aria-label="New temporary PIN" inputMode="numeric" type="password" maxLength={6} value={pinReset.pin} onChange={e=>setPinReset(p=>p?{...p,pin:e.target.value.replace(/\D/g,"").slice(0,6)}:p)} style={{...field,margin:"10px 0"}}/><div style={{display:"flex",gap:8}}><button style={primary} disabled={saving||pinReset.pin.length!==6} onClick={()=>void staffAction(pinReset.uid,"reset-pin",pinReset.pin)}>Reset PIN</button><button style={secondary} onClick={()=>setPinReset(null)}>Cancel</button></div></div>}
     </div>}
     {section==="menu"&&<div style={panel}><h2 style={{marginTop:0}}>Menu and price control</h2><p style={{color:"#aab7ad",fontSize:13}}>Edit online menu records for this restaurant. Existing staff-device menu data is not yet synchronised.</p><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr>{["ITEM","CATEGORY","PRICE (₦)","SAVE"].map(x=><th key={x} style={{textAlign:"left",padding:10,borderBottom:"1px solid #35453a",color:"#aab7ad"}}>{x}</th>)}</tr></thead><tbody>{menu.map(m=><tr key={m.id}><td style={{padding:10,borderBottom:"1px solid #26352b"}}>{m.name}</td><td style={{padding:10,borderBottom:"1px solid #26352b"}}>{m.category||"—"}</td><td style={{padding:10,borderBottom:"1px solid #26352b"}}><input aria-label={"Price for "+m.name} inputMode="decimal" value={priceDraft[m.id]??""} onChange={e=>setPriceDraft(p=>({...p,[m.id]:e.target.value}))} style={{...field,maxWidth:150}}/></td><td style={{padding:10,borderBottom:"1px solid #26352b"}}><button style={secondary} disabled={saving} onClick={()=>void savePrice(m)}><Save size={14}/> Save</button></td></tr>)}</tbody></table>{!menu.length&&<p style={{color:"#aab7ad",padding:10}}>No online menu records found for this branch yet.</p>}</div></div>}
