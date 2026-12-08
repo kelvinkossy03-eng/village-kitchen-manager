@@ -58,3 +58,7 @@
 .top-role-switch{display:flex;gap:3px;margin:0;padding:3px;max-width:190px}
 .top-role-switch .role-option{min-height:29px;padding:4px 8px;font-size:9px}
 @media(max-width:760px){.top-role-switch{display:none}.sidebar .role-switch{margin-left:14px;margin-right:14px}.mobile-bottom:has(button:only-child){justify-content:center}.mobile-bottom:has(button:only-child) button{max-width:140px}}
+
+
+.price-unset{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;background:#fff5e7;color:#9b6417;font-size:10px;font-weight:800}
+.chart-empty{min-height:100px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;border:1px dashed #dce7df;border-radius:12px;background:#f8fbf9;color:#819087;font-size:12px;line-height:1.6}
