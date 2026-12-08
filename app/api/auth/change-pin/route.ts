@@ -13,15 +13,20 @@ export async function POST(request: Request) {
     const ref = adminDb().doc("users/" + decoded.uid);
     const snap = await ref.get();
     const data = snap.data();
+    const secretRef = adminDb().doc("staffPinSecrets/" + decoded.uid);
+    const secretSnap = await secretRef.get();
+    const secret = secretSnap.data();
     if (!data || !["Manager", "Waiter"].includes(data.role) || data.active !== true) return NextResponse.json({ error: "Active staff account required." }, { status: 403 });
     if (data.mustChangePin !== true) {
-      const oldHash = await scrypt(String(currentPin || ""), data.pinSalt, 64) as Buffer;
-      const expected = Buffer.from(data.pinHash, "hex");
+      if (!secret?.pinSalt || !secret?.pinHash) return NextResponse.json({ error: "PIN record missing. Contact the Director." }, { status: 403 });
+      const oldHash = await scrypt(String(currentPin || ""), secret.pinSalt, 64) as Buffer;
+      const expected = Buffer.from(secret.pinHash, "hex");
       if (oldHash.length !== expected.length || !timingSafeEqual(oldHash, expected)) return NextResponse.json({ error: "Current PIN is incorrect." }, { status: 401 });
     }
     const salt = randomBytes(16).toString("hex");
     const hash = await scrypt(String(newPin), salt, 64) as Buffer;
-    await ref.update({ pinSalt: salt, pinHash: hash.toString("hex"), mustChangePin: false, pinChangedAt: new Date().toISOString() });
+    await secretRef.set({ pinSalt: salt, pinHash: hash.toString("hex") });
+    await ref.update({ mustChangePin: false, pinChangedAt: new Date().toISOString() });
     return NextResponse.json({ message: "PIN changed successfully." });
   } catch { return NextResponse.json({ error: "Could not change PIN." }, { status: 400 }); }
 }
