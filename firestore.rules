@@ -25,6 +25,11 @@ service cloud.firestore {
         profile().branchId == branchId;
     }
 
+    function isWaiter(branchId) {
+      return hasProfile() && profile().active == true &&
+        profile().role == "Waiter" && profile().branchId == branchId;
+    }
+
     function canReadBranch(branchId) {
       return isDirector() || isBranchStaff(branchId);
     }
@@ -89,8 +94,11 @@ service cloud.firestore {
         canReadBranch(request.resource.data.branchId);
       allow update: if signedIn() &&
         resource.data.branchId is string &&
-        canReadBranch(resource.data.branchId) &&
-        request.resource.data.branchId == resource.data.branchId;
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId) ||
+          (isWaiter(resource.data.branchId) &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["status", "updatedAt", "updatedBy"])));
       allow delete: if canManageBranch(resource.data.branchId);
     }
 
