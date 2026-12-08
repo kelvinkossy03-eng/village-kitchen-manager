@@ -1,4 +1,5 @@
 "use client";
+import AuthGate from "@/components/AuthGate";
 import { useEffect, useMemo, useState } from "react";
 import {
  LayoutDashboard, ClipboardList, Utensils, ChefHat, Users, BarChart3, Settings, Plus, Search, Bell,
@@ -8,7 +9,7 @@ import {
  CreditCard, CookingPot, CircleHelp, Activity, UserPlus, Minus, CheckCircle2, AlertTriangle
 } from "lucide-react";
 
-type Branch = "Village Kitchen 1" | "Vilage Kitchen 2";
+type Branch = "Village Kitchen 1" | "Village Kitchen 2";
 type View = "Overview"|"Orders"|"Menu"|"Kitchen"|"Cashier"|"Inventory"|"Expenses"|"Staff"|"Shifts"|"Reports"|"Settings";
 type OrderStatus = "New"|"Preparing"|"Ready"|"Served"|"Cancelled";
 type PayStatus = "Unpaid"|"Paid"|"Part-paid";
@@ -22,7 +23,7 @@ type Expense = {id:string;title:string;category:string;amount:number;date:string
 type Shift = {id:string;branch:Branch;openedAt:string;closedAt?:string;openingCash:number;closingCash?:number};
 type Store = {orders:Order[];menu:MenuItem[];stock:Stock[];staff:Staff[];expenses:Expense[];shifts:Shift[];categoryPrices?:Record<string,number>};
 
-const branches:Branch[]=["Village Kitchen 1","Vilage Kitchen 2"];
+const branches:Branch[]=["Village Kitchen 1","Village Kitchen 2"];
 const initialMenu:MenuItem[]=[
  {id:"vk1",name:"Abi soup",category:"Soup",price:3500,available:true},
  {id:"vk2",name:"Meat soup",category:"Soup",price:3500,available:true},
@@ -138,7 +139,7 @@ export default function Home(){
  function markPaid(o:Order){if(!confirm("Confirm that "+money(o.amount)+" has actually been received for "+o.id+"?"))return;updateOrder(o.id,{payment:"Paid",method:payMethod});setNotice("Payment marked paid on this device.");}
  const allowedViews:View[]=previewRole==="Admin"?nav.map(n=>n.label):previewRole==="Manager"?["Overview","Orders","Kitchen","Cashier","Inventory","Expenses","Staff","Shifts","Reports"]:["Orders"];
  const heading=previewRole==="Waiter"?"Take a customer order":view==="Overview"?"Good morning, welcome back":view;
- return <main className="app-shell">
+ return <AuthGate><main className="app-shell">
   <aside className="sidebar"><div className="brand"><div className="brand-mark">V</div><div><b>village kitchen</b><span>RESTAURANT OPERATIONS</span></div></div>
    <div className="branch-label">PREVIEW ROLE</div><div className="role-switch">{(["Admin","Manager","Waiter"] as PreviewRole[]).map(r=><button key={r} className={previewRole===r?"role-option active":"role-option"} onClick={()=>{setPreviewRole(r);setView(r==="Waiter"?"Orders":"Overview");setModal(null);}}>{r}</button>)}</div><div className="branch-label">ACTIVE BRANCH</div><button className="branch-select" onClick={()=>setBranch(branch===branches[0]?branches[1]:branches[0])}><Building2 size={15}/>{branch}<ChevronDown size={15}/></button>
    {["WORKSPACE","MANAGE","INSIGHTS"].map(group=><div className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(n=>n.group===group&&allowedViews.includes(n.label)).map(({label,icon:Icon})=><button key={label} onClick={()=>{setView(label);setSearch("");}} className={view===label?"nav-item selected":"nav-item"}><Icon size={17}/>{label}{label==="Orders"&&openOrders.length>0&&<span className="nav-count">{openOrders.length}</span>}{label==="Inventory"&&lowStock.length>0&&<span className="nav-alert">{lowStock.length}</span>}</button>)}</div>)}
@@ -187,7 +188,7 @@ export default function Home(){
   </div></div>}
   <nav className="mobile-bottom">{((previewRole==="Waiter"?["Orders"]:previewRole==="Manager"?["Overview","Orders","Kitchen","Cashier","Inventory","Expenses"]:["Overview","Orders","Kitchen","Cashier","Menu","Inventory"]) as View[]).map(v=>{const Icon=nav.find(n=>n.label===v)?.icon||LayoutDashboard;return <button key={v} className={view===v?"active":""} onClick={()=>setView(v)}><Icon/><span>{v}</span></button>})}</nav>
   {notice&&<div className="toast"><CheckCircle2 size={17}/>{notice}<button onClick={()=>setNotice("")}><X size={15}/></button></div>}
- </main>;
+ </main></AuthGate>;
 }
 
 function Stat({title,value,icon,tone,foot}:{title:string;value:string;icon:React.ReactNode;tone:string;foot:string}){return <div className="stat-card"><div className="stat-top"><span>{title}</span><span className={"stat-icon "+tone}>{icon}</span></div><div className="stat-value">{value}</div><div className="stat-foot"><span>{foot}</span></div></div>}
