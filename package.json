@@ -12,7 +12,8 @@
     "react": "19.0.3",
     "react-dom": "19.0.3",
     "lucide-react": "^0.468.0",
-    "firebase": "^12.6.0"
+    "firebase": "^12.6.0",
+    "firebase-admin": "^13.0.2"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -20,4 +21,4 @@
     "@types/react-dom": "^19",
     "typescript": "^5"
   }
-}
+}\n
