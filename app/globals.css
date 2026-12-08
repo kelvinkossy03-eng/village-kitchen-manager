@@ -74,3 +74,16 @@
 .category-price-row input{width:100%;min-width:0;height:35px;padding:0 9px;border:1px solid #e3ebe5;border-radius:7px;background:#fbfdfb;color:#19392b;font-size:12px}
 .category-price-row button{height:35px;padding:0 10px;border:0;border-radius:7px;background:#e8f6ee;color:#087747;font-size:10px;font-weight:800;white-space:nowrap}
 @media(max-width:520px){.category-price-grid{grid-template-columns:1fr}.category-price-row{padding:8px}.category-price-row button{padding:0 12px}}
+
+
+/* Mobile category pricing: explicit, high-specificity layout */
+.category-price-panel{display:block!important;width:100%;min-width:0;overflow:hidden!important;margin:10px 0 18px!important;padding:14px!important;border:1px solid #e5ece7!important;border-radius:13px!important;background:#f8fbf9!important}
+.category-price-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;margin:0 0 13px!important;line-height:1.45!important}
+.category-price-title b{display:block!important;font:800 13px/1.35 Manrope,sans-serif!important;color:#19392b!important}
+.category-price-title span{display:block!important;font:400 11px/1.45 'DM Sans',sans-serif!important;color:#829087!important}
+.category-price-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%!important}
+.category-price-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:8px!important;min-width:0!important;padding:10px!important;border:1px solid #e8eee9!important;border-radius:10px!important;background:#fff!important}
+.category-price-row label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;min-width:0!important;color:#52665a!important;font:700 11px/1.3 'DM Sans',sans-serif!important}
+.category-price-row input{display:block!important;width:100%!important;min-width:0!important;height:38px!important;padding:0 10px!important;border:1px solid #dfe9e2!important;border-radius:8px!important;background:#fbfdfb!important;color:#19392b!important;font:600 13px 'DM Sans',sans-serif!important;appearance:none!important}
+.category-price-row button{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:38px!important;padding:0 12px!important;border:0!important;border-radius:8px!important;background:#e8f6ee!important;color:#087747!important;font:800 10px 'DM Sans',sans-serif!important;white-space:nowrap!important}
+@media(max-width:520px){.category-price-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}.category-price-row{grid-template-columns:minmax(0,1fr) auto!important;padding:9px!important}.category-price-row button{padding:0 13px!important}}
