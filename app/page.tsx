@@ -142,6 +142,7 @@ function StaffWorkspace(){
  function changeStatus(o:Order){const next:Record<OrderStatus,OrderStatus>={New:"Preparing",Preparing:"Ready",Ready:"Served",Served:"Served",Cancelled:"Cancelled"};updateOrder(o.id,{status:next[o.status]});}
  function markPaid(o:Order){if(!confirm("Confirm that "+money(o.amount)+" has actually been received for "+o.id+"?"))return;updateOrder(o.id,{payment:"Paid",method:payMethod});setNotice("Payment marked paid on this device.");}
  const allowedViews:View[]=role==="Manager"?nav.map(n=>n.label):["Orders"];
+ useEffect(()=>{if(!allowedViews.includes(view))setView(role==="Waiter"?"Orders":"Overview");},[role,view]);
  const heading=role==="Waiter"?"Take a customer order":view==="Overview"?"Good morning, welcome back":view;
  return <main className="app-shell">
   <aside className="sidebar"><div className="brand"><div className="brand-mark">V</div><div><b>village kitchen</b><span>RESTAURANT OPERATIONS</span></div></div>
