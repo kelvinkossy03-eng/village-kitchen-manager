@@ -52,11 +52,16 @@ service cloud.firestore {
         isDirector() ||
         (resource.data.branchId is string && canReadBranch(resource.data.branchId))
       );
-      allow create, update, delete: if signedIn() && (
+      allow create: if signedIn() && (
         isDirector() ||
         (request.resource.data.branchId is string &&
           canManageBranch(request.resource.data.branchId))
       );
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId));
+      allow delete: if isDirector() || canManageBranch(resource.data.branchId);
     }
 
     match /customers/{customerId} {
@@ -109,11 +114,16 @@ service cloud.firestore {
         isDirector() ||
         (resource.data.branchId is string && canReadBranch(resource.data.branchId))
       );
-      allow write: if signedIn() && (
+      allow create: if signedIn() && (
         isDirector() ||
         (request.resource.data.branchId is string &&
           canManageBranch(request.resource.data.branchId))
       );
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId));
+      allow delete: if isDirector() || canManageBranch(resource.data.branchId);
     }
 
     match /expenses/{expenseId} {
@@ -143,10 +153,16 @@ service cloud.firestore {
     }
 
     match /printJobs/{jobId} {
-      allow read, create, update: if signedIn() &&
+      allow read: if signedIn() &&
         (isDirector() ||
-          (resource.data.branchId is string && canReadBranch(resource.data.branchId)) ||
-          (request.resource.data.branchId is string && canReadBranch(request.resource.data.branchId)));
+          (resource.data.branchId is string && canReadBranch(resource.data.branchId)));
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        canReadBranch(resource.data.branchId);
       allow delete: if canManageBranch(resource.data.branchId);
     }
 
