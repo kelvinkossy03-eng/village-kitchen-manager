@@ -62,3 +62,15 @@
 
 .price-unset{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;background:#fff5e7;color:#9b6417;font-size:10px;font-weight:800}
 .chart-empty{min-height:100px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;border:1px dashed #dce7df;border-radius:12px;background:#f8fbf9;color:#819087;font-size:12px;line-height:1.6}
+
+
+.category-price-panel{margin:4px 0 18px;padding:14px;border:1px solid #e5ece7;border-radius:13px;background:#f8fbf9}
+.category-price-title{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.category-price-title b{font:800 13px Manrope;color:#19392b}
+.category-price-title span{font-size:10px;color:#829087}
+.category-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.category-price-row{display:flex;align-items:flex-end;gap:7px;min-width:0;padding:9px;border:1px solid #e8eee9;border-radius:10px;background:#fff}
+.category-price-row label{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:#52665a;font-size:10px;font-weight:750}
+.category-price-row input{width:100%;min-width:0;height:35px;padding:0 9px;border:1px solid #e3ebe5;border-radius:7px;background:#fbfdfb;color:#19392b;font-size:12px}
+.category-price-row button{height:35px;padding:0 10px;border:0;border-radius:7px;background:#e8f6ee;color:#087747;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:520px){.category-price-grid{grid-template-columns:1fr}.category-price-row{padding:8px}.category-price-row button{padding:0 12px}}
