@@ -3,30 +3,53 @@
 Firebase project: `village-kitchen-manager`
 
 ## Services
-- Firebase Authentication (Email/Password) for staff sign-in.
-- Cloud Firestore for cloud records and Director reporting.
-- Firestore persistent local cache is enabled in `lib/firebase.ts`.
+- Firebase Authentication for Director email/password and staff email/PIN sign-in.
+- Cloud Firestore for branch profiles and online Director records.
+- Firebase Admin SDK in server-only Next.js API routes for creating staff accounts and verifying PINs.
+- PIN hashes and salts are stored in the server-only `staffPinSecrets/{uid}` collection. Never grant client read access to this collection.
 
-## Required console steps
-1. In Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
-2. Open **Firestore Database** and create the database.
-3. Open **Firestore → Rules**, paste the contents of `firestore.rules`, and publish.
-4. Create two branch documents in `branches`:
-   - `village-kitchen-1` with `name: "Village Kitchen 1"`
-   - `village-kitchen-2` with `name: "Village Kitchen 2"`
-5. Create the first Director user in Authentication. Then create `users/{AUTH_UID}` with:
+## Firebase console setup
+1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
+2. Create the Firestore database.
+3. Publish the repository's `firestore.rules` rules.
+4. Ensure these branch documents exist:
+   - `branches/village-kitchen-1` with `name: "Village Kitchen 1"`, `active: true`
+   - `branches/village-kitchen-2` with `name: "Village Kitchen 2"`, `active: true`
+5. Create the Director account in Authentication, then create `users/{AUTH_UID}`:
    `{ role: "Director", active: true, displayName: "Director" }`
-   The UID is the Authentication user's UID. Do not use user-editable profile metadata for authorization.
 
-## Important security model
-- Director is a cloud-only role and should use the online Director dashboard.
-- Manager and Waiter accounts are assigned to one branch using `branchId`.
-- User profile documents are provisioned by the Director; clients cannot self-assign roles or branches.
-- Do not put Firebase Admin SDK credentials or service-account private keys in the browser or Git repository.
-- Firebase web config/API key is public client configuration. Protect the project with Firestore Security Rules and API-key restrictions where appropriate.
+## Required Vercel server environment variable
+The staff account and PIN API routes require a Firebase service account credential on the server.
 
-## Offline and local network
-Firestore browser persistence provides cached reads and queued writes while a device is offline, but it does not make separate devices communicate over a disconnected internet connection. Each branch still needs its own LAN server for shared offline operations and the kitchen/bar print queue. The Director dashboard remains online-only.
+1. In Firebase Console → Project settings → Service accounts, generate a private key for the project.
+2. In Vercel → Project Settings → Environment Variables, add `FIREBASE_SERVICE_ACCOUNT_JSON`.
+3. Paste the complete service-account JSON as the value. Apply it to Preview first for testing, then Production only after approval.
+4. Never put this JSON in GitHub, client-side environment variables, chat messages, or the browser.
+5. Redeploy the preview after adding the variable.
 
-## Current implementation status
-This branch now includes the Firebase client SDK, an initial ruleset, and a Director email/password sign-in gate that verifies the matching Firestore users/{uid} profile. The restaurant workspace still uses localStorage; staff sign-in, role-specific screens, cloud data persistence, branch servers, and thermal printer bridges are not yet implemented. Those require the next implementation and on-site testing phases.
+Without this environment variable, staff account creation, PIN login, PIN reset and staff activation endpoints will return an error. Director email/password login and Firestore reads do not use this Admin credential.
+
+## Staff account workflow
+- Director creates a Manager or Waiter account under a selected branch, with email and a temporary six-digit PIN.
+- The API creates the Firebase Auth identity and writes the staff profile with the assigned role and branch.
+- PIN hash and salt are written to `staffPinSecrets/{uid}`, not the user-readable profile.
+- Staff sign in using email and PIN; first sign-in requires changing the temporary PIN.
+- Director can reset a staff PIN (the next sign-in requires a change) or activate/deactivate the account.
+- Roles and branch assignments are checked from the server-managed Firestore profile. Staff cannot choose their own role or branch.
+
+## Online Director data
+The Director dashboard reads branch-scoped records from `orders`, `menuItems`, `expenses` and `inventory`. Price edits update the matching Firestore `menuItems` document. The current staff POS still stores operational records locally, so these online collections may not yet contain the complete restaurant activity. Do not treat these figures as complete audited sales until the later central-device sync stage is implemented and tested.
+
+## Scope deliberately postponed
+- One central server/device per restaurant.
+- Shared ordering over restaurant Wi-Fi.
+- Offline LAN order storage and internet upload queue.
+- Kitchen/bar Bluetooth printer bridge and ticket routing.
+- Automatic staff app update and safe pending-order migration.
+These are the next stage and are not claimed as working in this build.
+
+## Security notes
+- Never expose Firebase Admin credentials to the browser or repository.
+- Keep `staffPinSecrets` inaccessible to all client SDK users; Admin SDK routes access it server-side only.
+- Publish Firestore rules from the repository and test with Director, Manager, Waiter and unauthenticated sessions before production.
+- The preview build is not production approval.
