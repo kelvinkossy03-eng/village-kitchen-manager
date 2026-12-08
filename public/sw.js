@@ -18,6 +18,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Director portal is online-only and must never be served from the staff app shell cache.
+  if (url.pathname === "/director" || url.pathname.startsWith("/director/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
