@@ -39,9 +39,10 @@ export async function POST(request: Request) {
     const pinData = await hashPin(pin);
     await adminDb().doc("users/" + authUser.uid).set({
       email, displayName, role, branchId, active: true,
-      pinHash: pinData.hash, pinSalt: pinData.salt, mustChangePin: true,
+      mustChangePin: true,
       createdAt: new Date().toISOString()
     });
+    await adminDb().doc("staffPinSecrets/" + authUser.uid).set({ pinHash: pinData.hash, pinSalt: pinData.salt });
     return NextResponse.json({ uid: authUser.uid, message: "Staff account created. Give the temporary PIN to the staff member privately." });
   } catch (e) { return fail(e); }
 }
@@ -63,7 +64,8 @@ export async function PATCH(request: Request) {
       const pin = String(body.temporaryPin || "");
       if (!/^\d{6}$/.test(pin)) throw new Error("Enter a six-digit temporary PIN.");
       const pinData = await hashPin(pin);
-      await ref.update({ pinHash: pinData.hash, pinSalt: pinData.salt, mustChangePin: true });
+      await adminDb().doc("staffPinSecrets/" + uid).set({ pinHash: pinData.hash, pinSalt: pinData.salt });
+      await ref.update({ mustChangePin: true });
       return NextResponse.json({ message: "Temporary PIN reset. Staff must change it at next sign-in." });
     }
     throw new Error("Unsupported staff action.");
