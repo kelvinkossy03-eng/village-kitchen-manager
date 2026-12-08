@@ -13,11 +13,14 @@ export async function POST(request: Request) {
     if (user.disabled) return NextResponse.json({ error: "This staff account is disabled. Contact the Director." }, { status: 403 });
     const snap = await adminDb().doc("users/" + user.uid).get();
     const data = snap.data();
+    const secretSnap = await adminDb().doc("staffPinSecrets/" + user.uid).get();
+    const secret = secretSnap.data();
     if (!data || data.active !== true || !["Manager", "Waiter"].includes(data.role)) {
       return NextResponse.json({ error: "Active staff account not found." }, { status: 403 });
     }
-    const derived = await scrypt(String(pin), data.pinSalt, 64) as Buffer;
-    const expected = Buffer.from(data.pinHash, "hex");
+    if (!secret?.pinSalt || !secret?.pinHash) return NextResponse.json({ error: "Staff PIN has not been configured. Contact the Director." }, { status: 403 });
+    const derived = await scrypt(String(pin), secret.pinSalt, 64) as Buffer;
+    const expected = Buffer.from(secret.pinHash, "hex");
     if (derived.length !== expected.length || !timingSafeEqual(derived, expected)) {
       return NextResponse.json({ error: "Incorrect email or PIN." }, { status: 401 });
     }
