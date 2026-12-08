@@ -87,3 +87,15 @@
 .category-price-row input{display:block!important;width:100%!important;min-width:0!important;height:38px!important;padding:0 10px!important;border:1px solid #dfe9e2!important;border-radius:8px!important;background:#fbfdfb!important;color:#19392b!important;font:600 13px 'DM Sans',sans-serif!important;appearance:none!important}
 .category-price-row button{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:38px!important;padding:0 12px!important;border:0!important;border-radius:8px!important;background:#e8f6ee!important;color:#087747!important;font:800 10px 'DM Sans',sans-serif!important;white-space:nowrap!important}
 @media(max-width:520px){.category-price-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}.category-price-row{grid-template-columns:minmax(0,1fr) auto!important;padding:9px!important}.category-price-row button{padding:0 13px!important}}
+
+
+/* PWA install action */
+.install-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;border:1px solid #cfe6d7;border-radius:9px;background:#eaf7ef;color:#087747;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.install-app-btn:active{transform:scale(.98)}
+.install-status{display:inline-flex;align-items:center;gap:5px;color:#16865d;font-size:10px;font-weight:700;white-space:nowrap}
+.install-help-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#07150f88}
+.install-help{width:min(430px,100%);padding:22px;border-radius:16px;background:#fff;box-shadow:0 24px 70px #0003;color:#19392b}
+.install-help h2{font:800 18px Manrope;margin:0 0 14px}
+.install-help p{font-size:12px;line-height:1.65;color:#58685f;margin:10px 0}
+.install-help .install-help-note{font-size:10px;color:#849188;margin:15px 0}
+@media(max-width:760px){.top-actions{gap:7px}.install-app-btn{min-height:31px;padding:0 8px;font-size:9px}.top-actions .connection{font-size:0;gap:0}.top-actions .connection svg{width:16px;height:16px}}
