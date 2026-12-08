@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Village Kitchen Manager",
-    short_name: "Village Kitchen",
-    description: "Restaurant operations for Village Kitchen branches.",
+    name: "Village Kitchen Staff",
+    short_name: "VK Staff",
+    description: "Installable Manager and Waiter app for Village Kitchen branches.",
     start_url: "/",
     scope: "/",
     display: "standalone",
