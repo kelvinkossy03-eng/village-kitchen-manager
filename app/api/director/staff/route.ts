@@ -13,10 +13,7 @@ async function hashPin(pin: string, salt = randomBytes(16).toString("hex")) {
 
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "Request failed.";
-  return NextResponse.json(
-    { error: message },
-    { status: message.includes("Director") ? 403 : 400 }
-  );
+  return NextResponse.json({ error: message }, { status: message.includes("Director") ? 403 : 400 });
 }
 
 export async function GET(request: Request) {
@@ -25,18 +22,12 @@ export async function GET(request: Request) {
     const branchId = new URL(request.url).searchParams.get("branchId");
     if (branchId && !branches.includes(branchId)) throw new Error("Invalid restaurant.");
 
-    const snap = await adminDb()
-      .collection("users")
-      .where("role", "in", ["Manager", "Waiter"])
-      .get();
-
-    const staff = snap.docs
-      .map((doc) => {
-        const data = doc.data();
-        const { pinHash: _pinHash, pinSalt: _pinSalt, ...safe } = data;
-        return { uid: doc.id, ...safe } as Record<string, unknown>;
-      })
-      .filter((person) => !branchId || person.branchId === branchId);
+    const snap = await adminDb().collection("users").where("role", "in", ["Manager", "Waiter"]).get();
+    const staff = snap.docs.map((doc) => {
+      const data = doc.data();
+      const { pinHash: _pinHash, pinSalt: _pinSalt, ...safe } = data;
+      return { uid: doc.id, ...safe } as Record<string, unknown>;
+    }).filter((person) => !branchId || person.branchId === branchId);
 
     return NextResponse.json({ staff });
   } catch (error) {
@@ -55,11 +46,11 @@ export async function POST(request: Request) {
     const pin = String(body.temporaryPin || "");
 
     if (
-      !/^\\S+@\\S+\\.\\S+$/.test(email) ||
+      !/^\S+@\S+\.\S+$/.test(email) ||
       !displayName ||
       !["Manager", "Waiter"].includes(role) ||
       !branches.includes(branchId) ||
-      !/^\\d{6}$/.test(pin)
+      !/^\d{6}$/.test(pin)
     ) {
       throw new Error("Enter a valid name, email, restaurant, role and six-digit temporary PIN.");
     }
@@ -78,17 +69,11 @@ export async function POST(request: Request) {
       const pinData = await hashPin(pin);
       const batch = adminDb().batch();
       batch.set(adminDb().doc("users/" + authUser.uid), {
-        email,
-        displayName,
-        role,
-        branchId,
-        active: true,
-        mustChangePin: true,
-        createdAt: new Date().toISOString(),
+        email, displayName, role, branchId, active: true,
+        mustChangePin: true, createdAt: new Date().toISOString(),
       });
       batch.set(adminDb().doc("staffPinSecrets/" + authUser.uid), {
-        pinHash: pinData.hash,
-        pinSalt: pinData.salt,
+        pinHash: pinData.hash, pinSalt: pinData.salt,
       });
       await batch.commit();
     } catch (error) {
@@ -115,7 +100,6 @@ export async function PATCH(request: Request) {
     const action = body.action;
     const ref = adminDb().doc("users/" + uid);
     const snap = await ref.get();
-
     if (!snap.exists || !["Manager", "Waiter"].includes(snap.data()?.role)) {
       throw new Error("Staff account not found.");
     }
@@ -132,13 +116,12 @@ export async function PATCH(request: Request) {
 
     if (action === "reset-pin") {
       const pin = String(body.temporaryPin || "");
-      if (!/^\\d{6}$/.test(pin)) throw new Error("Enter a six-digit temporary PIN.");
+      if (!/^\d{6}$/.test(pin)) throw new Error("Enter a six-digit temporary PIN.");
 
       const pinData = await hashPin(pin);
       const batch = adminDb().batch();
       batch.set(adminDb().doc("staffPinSecrets/" + uid), {
-        pinHash: pinData.hash,
-        pinSalt: pinData.salt,
+        pinHash: pinData.hash, pinSalt: pinData.salt,
       });
       batch.update(ref, { mustChangePin: true });
       await batch.commit();
