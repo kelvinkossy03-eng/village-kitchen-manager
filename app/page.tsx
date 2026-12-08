@@ -48,24 +48,8 @@ const initialMenu:MenuItem[]=[
  {id:"vk22",name:"Garri",category:"Swallow",price:0,available:true},
  {id:"vk23",name:"Semo",category:"Swallow",price:0,available:true},
  {id:"vk24",name:"Agidi",category:"Swallow",price:0,available:true},
- {id:"vk25",name:"Ofaku rice",category:"Rice",price:30000,available:true},
+ {id:"vk25",name:"Ofada rice",category:"Rice",price:30000,available:true},
  {id:"vk26",name:"Rice",category:"Rice",price:500,available:true}
-];
-const initialStock:Stock[]=[
- {id:"s1",name:"Rice",unit:"kg",qty:35,reorder:10,cost:1800},{id:"s2",name:"Chicken",unit:"pcs",qty:14,reorder:8,cost:2800},
- {id:"s3",name:"Cooking oil",unit:"litres",qty:8,reorder:5,cost:3200},{id:"s4",name:"Tomatoes",unit:"kg",qty:12,reorder:6,cost:900},
- {id:"s5",name:"Beef",unit:"kg",qty:7,reorder:5,cost:6500}
-];
-const initialStaff:Staff[]=[
- {id:"u1",name:"Restaurant Manager",role:"Manager",branch:branches[0],phone:"",active:true},
- {id:"u2",name:"Kitchen Lead",role:"Kitchen",branch:branches[0],phone:"",active:true},
- {id:"u3",name:"Cashier",role:"Cashier",branch:branches[0],phone:"",active:true},
- {id:"u4",name:"Service Staff",role:"Waiter",branch:branches[1],phone:"",active:true}
-];
-const sampleOrders=(branch:Branch):Order[]=>[
- {id:"VK-1048",branch,table:"Table 04",type:"Dine-in",lines:[{itemId:"m1",name:"Jollof rice",qty:2,price:2500},{itemId:"m3",name:"Grilled chicken",qty:1,price:3500}],amount:8500,status:"Preparing",payment:"Unpaid",method:"Unspecified",createdAt:new Date(Date.now()-120000).toISOString(),note:""},
- {id:"VK-1047",branch,table:"Table 02",type:"Dine-in",lines:[{itemId:"m2",name:"Fried rice",qty:1,price:2800},{itemId:"m4",name:"Beef",qty:1,price:1200}],amount:4000,status:"Ready",payment:"Paid",method:"POS",createdAt:new Date(Date.now()-480000).toISOString(),note:""},
- {id:"VK-1046",branch,table:"Takeaway",type:"Takeaway",lines:[{itemId:"m5",name:"Egusi soup",qty:1,price:2200},{itemId:"m6",name:"Pounded yam",qty:1,price:1800}],amount:4000,status:"Served",payment:"Paid",method:"Cash",createdAt:new Date(Date.now()-840000).toISOString(),note:""}
 ];
 const freshStore=():Store=>({orders:[],menu:initialMenu,stock:[],staff:[],expenses:[],shifts:[]});
 const money=(n:number)=>"₦"+Math.round(n).toLocaleString("en-NG");
@@ -154,7 +138,7 @@ export default function Home(){
    <div className="content"><div className="welcome-row"><div><div className="eyebrow">{branch.toUpperCase()} <span>•</span> {new Date().toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long"})}</div><h1>{heading}</h1><p className="subhead">{view==="Overview"?"Your branch at a glance. Keep service moving and stay on top of today's numbers.":`Manage ${view.toLowerCase()} and activity for ${branch}.`}</p></div><div className="welcome-actions">{previewRole!=="Waiter"&&view!=="Settings"&&<button className="outline-btn" onClick={exportData}><Download size={15}/> Backup data</button>}<button className="primary-btn" onClick={()=>setModal(view==="Menu"&&previewRole==="Admin"?"menu":view==="Inventory"&&previewRole!=="Waiter"?"stock":view==="Expenses"&&previewRole!=="Waiter"?"expense":view==="Staff"&&previewRole==="Admin"?"staff":"order")}><Plus size={16}/>{view==="Menu"?"Add menu item":view==="Inventory"?"Add stock":view==="Expenses"?"Record expense":view==="Staff"?"Add staff":"New order"}</button></div></div>
    {!hydrated&&<div className="loading-strip">Loading your saved workspace…</div>}
    {previewRole!=="Waiter"&&view==="Overview"&&<><div className="stats-grid"><Stat title="Paid sales today" value={money(sales)} icon={<Banknote size={18}/>} tone="green" foot={todayOrders.length+" orders today"}/><Stat title="Unpaid orders" value={money(unpaid)} icon={<Wallet size={18}/>} tone="orange" foot={todayOrders.filter(o=>o.payment!=="Paid").length+" awaiting payment"}/><Stat title="Open kitchen tickets" value={String(openOrders.length)} icon={<CookingPot size={18}/>} tone="blue" foot="Not yet completed"/><Stat title="Low-stock alerts" value={String(lowStock.length)} icon={<Boxes size={18}/>} tone="purple" foot="Items at reorder level"/></div>
-    <div className="overview-grid"><section className="panel"><div className="panel-head"><div><h2>Branch performance</h2><p>Paid orders recorded today</p></div><span className="live-tag"><Activity size={13}/> LIVE LOCAL</span></div><div className="hero-sales">{money(sales)}<span>{todayOrders.length} orders</span></div><div className="mini-bars">{[28,44,35,62,47,78,56,88,65,72,49,95].map((v,i)=><div key={i} style={{height:v+"%"}}/>)}</div><div className="chart-caption"><span>Sales activity illustration</span><span>Actual recorded total above</span></div></section>
+    <div className="overview-grid"><section className="panel"><div className="panel-head"><div><h2>Branch performance</h2><p>Paid orders recorded today</p></div><span className="live-tag"><Activity size={13}/> LIVE LOCAL</span></div><div className="hero-sales">{money(sales)}<span>{todayOrders.length} orders</span></div><div className="chart-empty">{sales>0?"Sales recorded for this branch will appear here.":"No sales recorded yet. Your sales chart will appear when real orders are completed."}</div></section>
      <section className="panel shift-panel"><div className="panel-head"><div><h2>Current shift</h2><p>Cashier handover and control</p></div><Clock3 size={18} className="muted-icon"/></div>{activeShift?<><span className="shift-state open">SHIFT OPEN</span><div className="shift-amount">{money(currentShiftSales)}</div><p className="muted-copy">Paid sales since {shortTime(activeShift.openedAt)}</p><button className="outline-btn wide" onClick={()=>setModal("closeShift")}>Close shift <ArrowUpRight size={15}/></button></>:<><span className="shift-state closed">NO ACTIVE SHIFT</span><p className="muted-copy">Open a shift before staff start recording cash activity.</p><button className="primary-btn wide" onClick={()=>setModal("shift")}>Open new shift <Plus size={15}/></button></>}</section></div>
     <div className="two-col"><section className="panel"><div className="panel-head"><div><h2>Latest orders</h2><p>Most recent activity at this branch</p></div><button className="text-btn" onClick={()=>setView("Orders")}>All orders <ArrowUpRight size={14}/></button></div><OrderTable orders={orders.slice(0,5)} onStatus={changeStatus} onPay={markPaid} onSelect={setSelectedOrder}/></section><section className="panel"><div className="panel-head"><div><h2>Stock watch</h2><p>Items needing attention</p></div><button className="text-btn" onClick={()=>setView("Inventory")}>Inventory <ArrowUpRight size={14}/></button></div>{lowStock.length?lowStock.slice(0,5).map(s=><div className="stock-watch" key={s.id}><div><b>{s.name}</b><span>{s.qty} {s.unit} remaining · reorder at {s.reorder}</span></div><span className="low-tag">LOW</span></div>):<div className="empty-state"><CheckCircle2 size={23}/>All tracked items are above reorder level.</div>}</section></div>
    </>}
