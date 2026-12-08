@@ -65,7 +65,7 @@ const nav:{label:View;icon:any;group:string}[]=[
 ];
 
 function StaffWorkspace(){
- const {profile,logout}=useAuthSession();
+ const {profile,logout,user}=useAuthSession();
  const role:StaffRole=profile.role==="Waiter"?"Waiter":"Manager";
  const [branch,setBranch]=useState<Branch>(branches[0]);
  const [view,setView]=useState<View>(profile.role==="Waiter"?"Orders":"Overview");
@@ -95,8 +95,9 @@ function StaffWorkspace(){
  const [selectedOrder,setSelectedOrder]=useState<string|null>(null);
 
  useEffect(()=>{setBranch(profile.branchId==="village-kitchen-2"?"Village Kitchen 2":"Village Kitchen 1");},[profile.branchId]);
- useEffect(()=>{try{localStorage.removeItem("village-kitchen-store-v2");const raw=localStorage.getItem("village-kitchen-store-v3");if(raw){const parsed=JSON.parse(raw) as Store;parsed.categoryPrices=parsed.categoryPrices||{Soup:3500};setStore(parsed);setCategoryPriceDraft(Object.fromEntries(Object.entries(parsed.categoryPrices).map(([k,v])=>[k,String(v)])));}else{setStore(freshStore());}}catch{}setHydrated(true);},[]);
- useEffect(()=>{if(hydrated){try{localStorage.setItem("village-kitchen-store-v3",JSON.stringify(store));}catch{setNotice("Storage is full. Export your data and clear old records.");}}},[store,hydrated]);
+ const storageKey="village-kitchen-store-v3:"+profile.branchId;
+ useEffect(()=>{try{localStorage.removeItem("village-kitchen-store-v2");const raw=localStorage.getItem(storageKey);if(raw){const parsed=JSON.parse(raw) as Store;parsed.categoryPrices=parsed.categoryPrices||{Soup:3500};setStore(parsed);setCategoryPriceDraft(Object.fromEntries(Object.entries(parsed.categoryPrices).map(([k,v])=>[k,String(v)])));}else{setStore(freshStore());}}catch{}setHydrated(true);},[storageKey]);
+ useEffect(()=>{if(hydrated){try{localStorage.setItem(storageKey,JSON.stringify(store));}catch{setNotice("Storage is full. Export your data and clear old records.");}}},[store,hydrated,storageKey]);
  useEffect(()=>{const update=()=>setOnline(navigator.onLine);update();window.addEventListener("online",update);window.addEventListener("offline",update);return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)};},[]);
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(""),3200);return()=>clearTimeout(t)},[notice]);
 
