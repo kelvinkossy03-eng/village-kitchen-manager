@@ -49,3 +49,12 @@
 .order-service-row>span{font-size:10px;color:#819087;margin-right:auto}
 .order-service-row .service-pick{padding:8px 9px;min-height:35px;font-size:9px}
 @media(max-width:520px){.order-choice{min-height:112px;padding:13px}.flow-item-grid{max-height:39vh;gap:8px}.flow-item{min-height:62px;padding:10px}.order-service-row{gap:5px}.order-service-row .service-pick{flex:1;padding:7px 4px}}
+
+
+/* Role preview switcher */
+.role-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:7px 12px 15px;background:#f0f5f1;border:1px solid #e5ece7;border-radius:10px}
+.role-option{min-height:32px;border:0;border-radius:7px;background:transparent;color:#718078;font-size:10px;font-weight:750;padding:5px 7px}
+.role-option.active{background:#fff;color:#087747;box-shadow:0 1px 5px #153b2914}
+.top-role-switch{display:flex;gap:3px;margin:0;padding:3px;max-width:190px}
+.top-role-switch .role-option{min-height:29px;padding:4px 8px;font-size:9px}
+@media(max-width:760px){.top-role-switch{display:none}.sidebar .role-switch{margin-left:14px;margin-right:14px}.mobile-bottom:has(button:only-child){justify-content:center}.mobile-bottom:has(button:only-child) button{max-width:140px}}
