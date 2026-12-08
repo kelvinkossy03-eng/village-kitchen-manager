@@ -13,7 +13,7 @@ Firebase project: `village-kitchen-manager`
 3. Open **Firestore → Rules**, paste the contents of `firestore.rules`, and publish.
 4. Create two branch documents in `branches`:
    - `village-kitchen-1` with `name: "Village Kitchen 1"`
-   - `vilage-kitchen-2` with `name: "Vilage Kitchen 2"`
+   - `village-kitchen-2` with `name: "Village Kitchen 2"`
 5. Create the first Director user in Authentication. Then create `users/{AUTH_UID}` with:
    `{ role: "Director", active: true, displayName: "Director" }`
    The UID is the Authentication user's UID. Do not use user-editable profile metadata for authorization.
@@ -29,4 +29,4 @@ Firebase project: `village-kitchen-manager`
 Firestore browser persistence provides cached reads and queued writes while a device is offline, but it does not make separate devices communicate over a disconnected internet connection. Each branch still needs its own LAN server for shared offline operations and the kitchen/bar print queue. The Director dashboard remains online-only.
 
 ## Current implementation status
-This commit adds the Firebase client SDK and an initial ruleset. It does not yet replace the app's localStorage store, implement sign-in screens, create branch servers, or activate thermal printer bridges. Those require the next implementation and on-site testing phases.
+This branch now includes the Firebase client SDK, an initial ruleset, and a Director email/password sign-in gate that verifies the matching Firestore users/{uid} profile. The restaurant workspace still uses localStorage; staff sign-in, role-specific screens, cloud data persistence, branch servers, and thermal printer bridges are not yet implemented. Those require the next implementation and on-site testing phases.
