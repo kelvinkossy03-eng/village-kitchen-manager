@@ -90,14 +90,18 @@ service cloud.firestore {
     }
 
     match /orderItems/{itemId} {
-      allow read, create: if signedIn() &&
-        (isDirector() || canReadBranch(
-          resource.data.branchId == null
-            ? request.resource.data.branchId
-            : resource.data.branchId
-        ));
-      allow update, delete: if signedIn() &&
-        (isDirector() || canManageBranch(resource.data.branchId));
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        canReadBranch(resource.data.branchId) &&
+        request.resource.data.branchId == resource.data.branchId;
+      allow delete: if canManageBranch(resource.data.branchId);
     }
 
     match /inventory/{itemId} {
