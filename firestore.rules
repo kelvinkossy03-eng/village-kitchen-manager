@@ -1,0 +1,195 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isDirector() {
+      return hasProfile() && profile().role == "Director" &&
+        profile().active == true;
+    }
+
+    function isBranchStaff(branchId) {
+      return hasProfile() && profile().active == true &&
+        profile().role in ["Manager", "Waiter"] &&
+        profile().branchId == branchId;
+    }
+
+    function isWaiter(branchId) {
+      return hasProfile() && profile().active == true &&
+        profile().role == "Waiter" && profile().branchId == branchId;
+    }
+
+    function canReadBranch(branchId) {
+      return isDirector() || isBranchStaff(branchId);
+    }
+
+    function canManageBranch(branchId) {
+      return isDirector() ||
+        (hasProfile() && profile().active == true &&
+          profile().role == "Manager" && profile().branchId == branchId);
+    }
+
+    // User profiles are provisioned by the Director outside the client.
+    // A signed-in user cannot promote themselves or change their branch.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isDirector());
+      allow create, delete: if isDirector();
+      // Staff may only clear their own first-login PIN-change flag.
+      allow update: if isDirector() ||
+        (signedIn() && request.auth.uid == uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(["mustChangePin"]) &&
+          request.resource.data.mustChangePin == false);
+    }
+
+    match /branches/{branchId} {
+      allow read: if canReadBranch(branchId);
+      allow write: if isDirector();
+    }
+
+    match /menuItems/{itemId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() && (
+        isDirector() ||
+        (request.resource.data.branchId is string &&
+          canManageBranch(request.resource.data.branchId))
+      );
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId));
+      allow delete: if isDirector() || canManageBranch(resource.data.branchId);
+    }
+
+    match /customers/{customerId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        canReadBranch(resource.data.branchId) &&
+        request.resource.data.branchId == resource.data.branchId;
+      allow delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId) ||
+          (isWaiter(resource.data.branchId) &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["status", "updatedAt", "updatedBy"])));
+      allow delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /orderItems/{itemId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        canReadBranch(resource.data.branchId) &&
+        request.resource.data.branchId == resource.data.branchId;
+      allow delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /inventory/{itemId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() && (
+        isDirector() ||
+        (request.resource.data.branchId is string &&
+          canManageBranch(request.resource.data.branchId))
+      );
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        (isDirector() || canManageBranch(resource.data.branchId));
+      allow delete: if isDirector() || canManageBranch(resource.data.branchId);
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canManageBranch(request.resource.data.branchId);
+      allow update, delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /shifts/{shiftId} {
+      allow read: if signedIn() && (
+        isDirector() ||
+        (resource.data.branchId is string && canReadBranch(resource.data.branchId))
+      );
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        canReadBranch(resource.data.branchId) &&
+        request.resource.data.branchId == resource.data.branchId;
+      allow delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /printJobs/{jobId} {
+      allow read: if signedIn() &&
+        (isDirector() ||
+          (resource.data.branchId is string && canReadBranch(resource.data.branchId)));
+      allow create: if signedIn() &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update: if signedIn() &&
+        resource.data.branchId is string &&
+        request.resource.data.branchId == resource.data.branchId &&
+        canReadBranch(resource.data.branchId);
+      allow delete: if canManageBranch(resource.data.branchId);
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isDirector();
+      allow create: if signedIn() &&
+        request.resource.data.actorUid == request.auth.uid &&
+        request.resource.data.branchId is string &&
+        canReadBranch(request.resource.data.branchId);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
