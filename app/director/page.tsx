@@ -51,13 +51,13 @@ function DirectorWorkspace(){
   if(!id)return;setLoading(true);setError("");
   try{
    const [staffSnap,menuSnap,ordersSnap,expensesSnap,inventorySnap]=await Promise.all([
-    getDocs(query(collection(firestore,"users"),where("branchId","==",id),where("role","in",["Manager","Waiter"]))),
+    getDocs(query(collection(firestore,"users"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"menuItems"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"orders"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"expenses"),where("branchId","==",id))),
     getDocs(query(collection(firestore,"inventory"),where("branchId","==",id)))
    ]);
-   setStaff(staffSnap.docs.map(d=>({uid:d.id,...d.data()} as StaffRow)));
+   setStaff(staffSnap.docs.map(d=>({uid:d.id,...d.data()} as StaffRow)).filter(person=>["Manager","Waiter"].includes(person.role)));
    setMenu(menuSnap.docs.map(d=>({id:d.id,...d.data()} as MenuRow)));
    setOrders(ordersSnap.docs.map(d=>({id:d.id,...d.data()} as DataRow)));
    setExpenses(expensesSnap.docs.map(d=>({id:d.id,...d.data()} as DataRow)));
