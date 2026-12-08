@@ -1,7 +1,7 @@
 "use client";
 import { createContext, FormEvent, ReactNode, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, signInWithCustomToken, signInWithEmailAndPassword, signOut, User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, User } from "firebase/auth";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { firebaseAuth, firestore } from "@/lib/firebase";
 export type AccountRole="Director"|"Manager"|"Waiter";
 export type AccountProfile={role:AccountRole;active:boolean;displayName?:string;branchId?:string;mustChangePin?:boolean};
@@ -26,19 +26,13 @@ export default function AuthGate({children,allowedRoles=["Manager","Waiter"]}:{c
   finally{setLoading(false);}
  }),[]);
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);try{
-  if(allowedRoles.includes("Director")) await signInWithEmailAndPassword(firebaseAuth,email.trim(),secret);
-  else {
-   const response=await fetch("/api/auth/pin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email.trim(),pin:secret})});
-   const data=await response.json();if(!response.ok)throw new Error(data.error||"Sign-in failed.");
-   await signInWithCustomToken(firebaseAuth,data.token);
-  }
+  await signInWithEmailAndPassword(firebaseAuth,email.trim(),secret);
  }catch(e){setError(e instanceof Error?e.message:"Sign-in failed. Check your email and login details.");}finally{setBusy(false);}}
  async function changePin(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");if(!/^\d{6}$/.test(newPin)){setError("Your new PIN must contain six digits.");return;}setChangingPin(true);try{
-  const token=await user!.getIdToken();
-  const response=await fetch("/api/auth/change-pin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({currentPin,newPin})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not change PIN.");
+  await updatePassword(user!,newPin);
+  await updateDoc(doc(firestore,"users",user!.uid),{mustChangePin:false});
   setProfile(p=>p?{...p,mustChangePin:false}:p);setNewPin("");setCurrentPin("");setError("");
- }catch(e){setError(e instanceof Error?e.message:"Could not change PIN.");}finally{setChangingPin(false);}}
+ }catch(e){setError(e instanceof Error?e.message:"Could not change PIN. Sign out and sign in again if Firebase requires recent authentication.");}finally{setChangingPin(false);}}
  async function logout(){await signOut(firebaseAuth);setUser(null);setProfile(null);setError("");}
  const page:React.CSSProperties={minHeight:"100vh",display:"grid",placeItems:"center",padding:24,background:"#080b09",color:"#f4f7f4",fontFamily:"Arial,sans-serif"};
  const card:React.CSSProperties={width:"100%",maxWidth:420,padding:28,borderRadius:20,background:"#111713",border:"1px solid #26352b",boxShadow:"0 24px 80px #0008"};
