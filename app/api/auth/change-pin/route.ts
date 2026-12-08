@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
     if (!bearer) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
 
-    const decoded = await adminAuth().verifyIdToken(bearer);
+    const decoded = await adminAuth().verifyIdToken(bearer, true);
     const { currentPin, newPin } = await request.json();
     const nextPin = String(newPin || "");
     if (!/^\d{6}$/.test(nextPin)) {
