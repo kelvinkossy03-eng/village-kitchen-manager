@@ -74,7 +74,7 @@ function DirectorWorkspace(){
  const today=new Date().toISOString().slice(0,10);
  const todaySales=paidOrders.filter(o=>String(o.createdAt||o.date||"").slice(0,10)===today).reduce((s,o)=>s+Number(o.amount??o.total??o.totalAmount??0),0);
  async function createStaff(e:React.FormEvent){e.preventDefault();if(!selected)return;setSaving(true);setError("");let createdUser:import("firebase/auth").User|null=null;try{
-  if(!/^\\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
+  if(!/^\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
   const credential=await createUserWithEmailAndPassword(provisioningAuth,draft.email.trim().toLowerCase(),draft.temporaryPin);createdUser=credential.user;
   await setDoc(doc(firestore,"users",credential.user.uid),{email:draft.email.trim().toLowerCase(),displayName:draft.displayName.trim(),role:draft.role,branchId:selected,active:true,mustChangePin:true,createdAt:new Date().toISOString()});
   await signOut(provisioningAuth);setNotice("Staff account created. Share the temporary six-digit PIN privately; staff must change it at first sign-in.");setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
