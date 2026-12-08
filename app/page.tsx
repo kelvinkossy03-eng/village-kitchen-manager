@@ -88,7 +88,7 @@ export default function Home(){
  const [payMethod,setPayMethod]=useState<"Cash"|"Transfer"|"POS">("Cash");
  const [selectedOrder,setSelectedOrder]=useState<string|null>(null);
 
- useEffect(()=>{try{const raw=localStorage.getItem("village-kitchen-store-v3");if(raw){const parsed=JSON.parse(raw) as Store;setStore(parsed);}else{setStore(freshStore());}}catch{}setHydrated(true);},[]);
+ useEffect(()=>{try{localStorage.removeItem("village-kitchen-store-v2");const raw=localStorage.getItem("village-kitchen-store-v3");if(raw){const parsed=JSON.parse(raw) as Store;setStore(parsed);}else{setStore(freshStore());}}catch{}setHydrated(true);},[]);
  useEffect(()=>{if(hydrated){try{localStorage.setItem("village-kitchen-store-v3",JSON.stringify(store));}catch{setNotice("Storage is full. Export your data and clear old records.");}}},[store,hydrated]);
  useEffect(()=>{const update=()=>setOnline(navigator.onLine);update();window.addEventListener("online",update);window.addEventListener("offline",update);return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)};},[]);
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(""),3200);return()=>clearTimeout(t)},[notice]);
