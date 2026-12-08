@@ -71,7 +71,7 @@ export default function Home(){
  const [orderStep,setOrderStep]=useState<"start"|"food"|"soup"|"rice"|"protein"|"swallow"|"drinks"|"review">("start");
  const [mealPath,setMealPath]=useState<"soup"|"rice"|null>(null);
  const [orderNote,setOrderNote]=useState("");
- const [menuDraft,setMenuDraft]=useState({name:"",category:"Main",price:""});
+ const [menuDraft,setMenuDraft]=useState({name:"",category:"Soup",price:""});
  const [stockDraft,setStockDraft]=useState({name:"",unit:"kg",qty:"",reorder:"5",cost:""});
  const [expenseDraft,setExpenseDraft]=useState({title:"",category:"Supplies",amount:"",note:""});
  const [staffDraft,setStaffDraft]=useState({name:"",role:"Waiter",phone:""});
