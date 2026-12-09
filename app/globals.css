@@ -180,3 +180,13 @@ td{border-color:#26372d!important;color:#c4d0c7!important}
  .content{padding-bottom:82px}
  .mobile-bottom{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+/* Local hub printer queue */
+.print-job-list{display:grid;gap:9px;margin-top:12px}
+.print-job-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #26372d;border-radius:11px;background:#111a14}
+.print-job-row>div:first-child{display:grid;gap:5px;min-width:0}
+.print-job-row b{font-size:11px;color:#edf5ef;overflow-wrap:anywhere}
+.print-job-row small{font-size:10px;color:#9aa99f;overflow-wrap:anywhere}
+.print-job-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.print-job-actions .outline-btn{min-height:34px;padding:0 10px}
+@media(max-width:520px){.print-job-row{align-items:flex-start;flex-direction:column}.print-job-actions{width:100%;justify-content:space-between}}
