@@ -72,7 +72,7 @@ export default function AuthGate({ children, allowedRoles = ["Manager", "Waiter"
 
   async function changePin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError("");
-    if (!/^\\d{6}$/.test(newPin)) { setError("Your new PIN must contain six digits."); return; }
+    if (!/^\d{6}$/.test(newPin)) { setError("Your new PIN must contain six digits."); return; }
     setChangingPin(true);
     try {
       const token = await user!.getIdToken();
@@ -101,8 +101,8 @@ export default function AuthGate({ children, allowedRoles = ["Manager", "Waiter"
     <div style={{ color: "#a4e6ae", fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>VILLAGE KITCHEN</div>
     <h1 style={{ fontSize: 25 }}>Change your temporary PIN</h1>
     <p style={{ color: "#aab7ad", lineHeight: 1.5 }}>Choose a private six-digit PIN before entering the staff app.</p>
-    <label style={{ display: "block", marginBottom: 14, fontSize: 13 }}>Current temporary PIN<input required inputMode="numeric" type="password" maxLength={6} value={currentPin} onChange={e => setCurrentPin(e.target.value.replace(/\\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
-    <label style={{ display: "block", marginBottom: 14, fontSize: 13 }}>New six-digit PIN<input required inputMode="numeric" type="password" maxLength={6} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
+    <label style={{ display: "block", marginBottom: 14, fontSize: 13 }}>Current temporary PIN<input required inputMode="numeric" type="password" maxLength={6} value={currentPin} onChange={e => setCurrentPin(e.target.value.replace(/\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
+    <label style={{ display: "block", marginBottom: 14, fontSize: 13 }}>New six-digit PIN<input required inputMode="numeric" type="password" maxLength={6} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
     {error && <p role="alert" style={{ color: "#ffaaa4" }}>{error}</p>}
     <button disabled={changingPin} style={button}>{changingPin ? "Saving…" : "Save new PIN"}</button>
     <button type="button" onClick={logout} style={{ ...button, marginTop: 10, background: "#202b23", color: "#fff" }}>Sign out</button>
@@ -113,7 +113,7 @@ export default function AuthGate({ children, allowedRoles = ["Manager", "Waiter"
     <h1 style={{ margin: "12px 0 6px", fontSize: 28 }}>{allowedRoles.includes("Director") ? "Director sign in" : "Staff sign in"}</h1>
     <p style={{ color: "#aab7ad", lineHeight: 1.5, marginBottom: 24 }}>{allowedRoles.includes("Director") ? "Director access is separate and online-only." : "Use your registered email and six-digit PIN. Your role and restaurant are assigned by the Director."}</p>
     <label style={{ display: "block", marginBottom: 14, fontSize: 13 }}>Email address<input required type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} style={{ ...input, marginTop: 7 }} /></label>
-    <label style={{ display: "block", marginBottom: 18, fontSize: 13 }}>{allowedRoles.includes("Director") ? "Password" : "6-digit PIN"}<input required type="password" inputMode={allowedRoles.includes("Director") ? "text" : "numeric"} maxLength={allowedRoles.includes("Director") ? undefined : 6} autoComplete="current-password" value={secret} onChange={e => setSecret(allowedRoles.includes("Director") ? e.target.value : e.target.value.replace(/\\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
+    <label style={{ display: "block", marginBottom: 18, fontSize: 13 }}>{allowedRoles.includes("Director") ? "Password" : "6-digit PIN"}<input required type="password" inputMode={allowedRoles.includes("Director") ? "text" : "numeric"} maxLength={allowedRoles.includes("Director") ? undefined : 6} autoComplete="current-password" value={secret} onChange={e => setSecret(allowedRoles.includes("Director") ? e.target.value : e.target.value.replace(/\D/g, "").slice(0, 6))} style={{ ...input, marginTop: 7 }} /></label>
     {error && <p role="alert" style={{ color: "#ffaaa4", lineHeight: 1.5 }}>{error}</p>}
     <button disabled={busy} type="submit" style={{ ...button, opacity: busy ? 0.65 : 1 }}>{busy ? "Signing in…" : "Sign in"}</button>
   </form></div>;
