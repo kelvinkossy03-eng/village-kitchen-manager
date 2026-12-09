@@ -60,6 +60,7 @@ export async function GET(request:Request){
   return NextResponse.json({
    staff:u.rows.map(x=>({uid:x.id,email:x.email,displayName:x.display_name,role:x.role,branchId:x.branch_id,active:x.active,mustChangePin:x.must_change_pin,lastLoginAt:x.last_login_at})),
    menu:(Array.isArray(data.menu)?data.menu:[]).map((x:any)=>({...x,branchId})),
+   categoryPrices:data.categoryPrices||{},
    orders:(data.orders||[]).map((x:any)=>({...x,branchId})),
    expenses:(data.expenses||[]).map((x:any)=>({...x,branchId})),
    inventory:(data.stock||[]).map((x:any)=>({...x,branchId})),
@@ -75,20 +76,17 @@ export async function PATCH(request:Request){
   await ensureSchema();
   const director=await requireSession(["Director"]);
   const body=await request.json();
-  const branchId=String(body.branchId||""),itemId=String(body.itemId||"");
+  const branchId=String(body.branchId||""),itemId=String(body.itemId||""),category=String(body.category||"").trim();
   const price=Number(body.price);
-  if(!valid.includes(branchId)||!itemId||!Number.isFinite(price)||price<0)return NextResponse.json({error:"Invalid menu price update."},{status:400});
+  if(!valid.includes(branchId)||(!itemId&&!category)||!Number.isFinite(price)||price<0)return NextResponse.json({error:"Invalid menu price update."},{status:400});
   const r=await query("SELECT data FROM vk_workspaces WHERE branch_id=$1",[branchId]);
   const data=(r.rows[0]?.data||{}) as Record<string,any>;
   const menu=Array.isArray(data.menu)?data.menu:[];
-  const item=menu.find((x:any)=>String(x.id)===itemId);
-  if(!item)return NextResponse.json({error:"Menu item not found in this branch."},{status:404});
-  item.price=price;
-  item.updatedAt=new Date().toISOString();
+  if(category){const matches=menu.filter((x:any)=>String(x.category||"").toLowerCase()===category.toLowerCase());if(!matches.length)return NextResponse.json({error:"No menu items found in this category yet."},{status:404});for(const item of matches){item.price=price;item.updatedAt=new Date().toISOString();}data.categoryPrices={...(data.categoryPrices||{}),[category]:price};}else{const item=menu.find((x:any)=>String(x.id)===itemId);if(!item)return NextResponse.json({error:"Menu item not found in this branch."},{status:404});item.price=price;item.updatedAt=new Date().toISOString();}
   data.menu=menu;
   await query("UPDATE vk_workspaces SET data=$1::jsonb,updated_at=NOW(),updated_by=$2 WHERE branch_id=$3",[JSON.stringify(data),director.id,branchId]);
-  await query("INSERT INTO vk_audit_logs(actor_id,action,branch_id,details) VALUES($1,'menu.price_updated',$2,$3::jsonb)",[director.id,branchId,JSON.stringify({itemId,price})]);
-  return NextResponse.json({ok:true,message:"Price updated."});
+  await query("INSERT INTO vk_audit_logs(actor_id,action,branch_id,details) VALUES($1,'menu.price_updated',$2,$3::jsonb)",[director.id,branchId,JSON.stringify({itemId:itemId||null,category:category||null,price})]);
+  return NextResponse.json({ok:true,message:category?"Group price applied.":"Price updated."});
  }catch(e){
   return NextResponse.json({error:e instanceof Error?e.message:"Could not update menu price."},{status:401});
  }
