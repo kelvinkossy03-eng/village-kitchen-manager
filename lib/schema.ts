@@ -20,5 +20,10 @@ export function ensureSchema(){if(!ready)ready=(async()=>{
  id BIGSERIAL PRIMARY KEY, actor_id TEXT, action TEXT NOT NULL,
  branch_id TEXT, details JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
  )`);
+ await query(`CREATE TABLE IF NOT EXISTS vk_advanced_workspaces (
+ branch_id TEXT PRIMARY KEY, data JSONB NOT NULL DEFAULT '{}'::jsonb,
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_by TEXT
+ )`);
+ await query("CREATE UNIQUE INDEX IF NOT EXISTS vk_one_director_idx ON vk_users(role) WHERE role='Director'");
  await query("INSERT INTO vk_workspaces(branch_id,data) VALUES ($1,$2::jsonb),($3,$4::jsonb) ON CONFLICT(branch_id) DO NOTHING",["village-kitchen-1",JSON.stringify({orders:[],menu:[],stock:[],staff:[],expenses:[],shifts:[],categoryPrices:{Soup:3500}}),"village-kitchen-2",JSON.stringify({orders:[],menu:[],stock:[],staff:[],expenses:[],shifts:[],categoryPrices:{Soup:3500}})]);
 })();return ready;}
