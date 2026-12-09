@@ -65,6 +65,16 @@ export async function POST(request: Request) {
       await client.query("COMMIT");
       return NextResponse.json({ ok: true, duplicate: true, order: existing });
     }
+    const menu = Array.isArray(data.menu) ? data.menu : [];
+    for (const line of lines) {
+      const item = menu.find((entry: any) => String(entry.id) === line.itemId);
+      if (item?.trackStock) {
+        const available = Number(item.stockQty ?? 0);
+        if (available < line.qty) throw new Error(`Insufficient stock for ${item.name}. Only ${available} remaining.`);
+        item.stockQty = available - line.qty;
+      }
+    }
+    data.menu = menu;
     data.orders = [order, ...orders];
     await client.query(
       "UPDATE vk_workspaces SET data=$1::jsonb,updated_at=NOW(),updated_by=$2 WHERE branch_id=$3",
