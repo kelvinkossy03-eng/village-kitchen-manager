@@ -3,6 +3,7 @@ import { query } from "@/lib/db";
 import { ensureSchema } from "@/lib/schema";
 import { requireSession } from "@/lib/auth";
 
+// Keep the Director workspace API on the Git-connected deployment path.
 const valid=["village-kitchen-1","village-kitchen-2"];
 const starterMenu=[
  {id:"vk1",name:"Abi soup",category:"Soup",price:3500,available:true},
