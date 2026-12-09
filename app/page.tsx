@@ -66,7 +66,7 @@ const nav:{label:View;icon:any;group:string}[]=[
 ];
 
 function StaffWorkspace(){
- const {profile,logout,user}=useAuthSession();
+ const {profile,logout}=useAuthSession();
  const role:StaffRole=profile.role==="Waiter"?"Waiter":"Manager";
  const [branch,setBranch]=useState<Branch>(branches[0]);
  const [view,setView]=useState<View>(profile.role==="Waiter"?"Orders":"Overview");
