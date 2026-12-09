@@ -43,7 +43,7 @@ function AdvancedWorkspace(){
  const [attendanceRole,setAttendanceRole]=useState("Waiter");
  const [billDraft,setBillDraft]=useState({table:"Table 1",customer:"Walk-in",subtotal:"",discount:"",paid:"",method:"Cash"});
  const key="village-kitchen-advanced-v1:"+branch;
- useEffect(()=>{let cancelled=false;setReady(false);fetch("/api/advanced-workspace",{cache:"no-store"}).then(async r=>{const payload=await r.json();if(!r.ok)throw new Error(payload.error||"Could not load shared records.");if(!cancelled)setData({...initial,...payload.data});}).catch(e=>{if(!cancelled)setNotice(e instanceof Error?e.message:"Could not connect to Neon.");}).finally(()=>{if(!cancelled)setReady(true);});return()=>{cancelled=true;};},[key]);
+ useEffect(()=>{let cancelled=false;setReady(false);fetch("/api/advanced-workspace",{cache:"no-store"}).then(async r=>{const payload=await r.json();if(!r.ok)throw new Error(payload.error||"Could not load shared records.");if(!cancelled)setData({...initial,...payload.data});setReady(true);}).catch(e=>{if(!cancelled)setNotice(e instanceof Error?e.message:"Could not connect to Neon.");});return()=>{cancelled=true;};},[key]);
  useEffect(()=>{if(!ready)return;const timer=window.setTimeout(()=>{fetch("/api/advanced-workspace",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(async r=>{if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||"Could not save records.");}}).catch(e=>setNotice(e instanceof Error?e.message:"Could not sync records to Neon."));},350);return()=>window.clearTimeout(timer);},[data,ready]);
  const todayBills=data.bills.filter(x=>x.date===day());
  const revenue=todayBills.reduce((s,x)=>s+x.paid,0);
