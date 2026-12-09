@@ -126,16 +126,69 @@ function StaffWorkspace(){
  const currentGuestNumber=guestDrafts.length+1;
  const currentShiftSales=activeShift?orders.filter(o=>o.payment==="Paid"&&o.createdAt>=activeShift.openedAt).reduce((s,o)=>s+o.amount,0):0;
 
- function saveHubConfig(){const url=hubUrl.trim().replace(/\\/$/,"");if(url&&!/^https?:\\/\\//i.test(url)){setHubTest("Enter a valid local hub URL, including http://.");return;}localStorage.setItem("village-kitchen-local-hub",JSON.stringify({url,token:hubToken.trim()}));setHubUrl(url);setHubTest(url?"Local hub settings saved on this device.":"Local hub disconnected.");}
- async function testHub(){const url=hubUrl.trim().replace(/\\/$/,"");if(!url){setHubTest("Enter the central device address first.");return;}try{const response=await fetch(url+"/health",{cache:"no-store"});const data=await response.json();if(!response.ok||!data.ok)throw new Error("Hub did not respond.");setHubTest("Central device reachable. Local orders can be routed over Wi-Fi.");}catch{setHubTest("Cannot reach the central device. Check Wi-Fi, IP address and hub service.");}}
+ function saveHubConfig(){const url=hubUrl.trim().replace(/\/+$/,"");if(url&&!(url.startsWith("http://")||url.startsWith("https://"))){setHubTest("Enter a valid local hub URL, including http://.");return;}localStorage.setItem("village-kitchen-local-hub",JSON.stringify({url,token:hubToken.trim()}));setHubUrl(url);setHubTest(url?"Local hub settings saved on this device.":"Local hub disconnected.");}
+ async function testHub(){const url=hubUrl.trim().replace(/\/+$/,"");if(!url){setHubTest("Enter the central device address first.");return;}try{const response=await fetch(url+"/health",{cache:"no-store"});const data=await response.json();if(!response.ok||!data.ok)throw new Error("Hub did not respond.");setHubTest("Central device reachable. Local orders can be routed over Wi-Fi.");}catch{setHubTest("Cannot reach the central device. Check Wi-Fi, IP address and hub service.");}}
  function updateOrder(id:string,patch:Partial<Order>){setStore(p=>({...p,orders:p.orders.map(o=>o.id===id?{...o,...patch}:o)}));}
  async function createOrder(){
   const allGuests=[...guestDrafts,draftLines].filter(g=>Object.values(g).some(q=>q>0));
   if(!allGuests.length){setNotice("Add at least one item for a guest before creating the order.");return;}
   if(allGuests.some(g=>Object.keys(g).some(id=>{const m=menu.find(x=>x.id===id);return m&&m.price<=0;}))){setNotice("Some selected items have no price yet. Ask the admin to set their prices first.");return;}
   const lines=allGuests.flatMap((guest,index)=>Object.entries(guest).filter(([,q])=>q>0).map(([id,qty])=>{const m=menu.find(x=>x.id===id)!;return {itemId:id,name:m.name,qty,price:m.price,guest:index+1,station:m.station||(m.category.toLowerCase()==="drinks"?"bar":"kitchen")};}));
-  const n=Date.now();const order:Order={id:"VK-"+String(n).slice(-6),branch,table:orderType,type:orderType,lines,amount:lines.reduce((sum,l)=>sum+l.qty*l.price,0),status:"New",payment:"Unpaid",method:"Unspecified",createdAt:stamp(),note:orderNote};
-  setStore(p=>({...p,orders:[order,...p.orders]}));let pending:Order[]=[];try{pending=JSON.parse(localStorage.getItem(storageKey+":pendingOrders")||"[]");}catch{}try{localStorage.setItem(storageKey+":pendingOrders",JSON.stringify([...pending.filter(x=>x.id!==order.id),order]));localStorage.setItem(storageKey,JSON.stringify({...store,orders:[order,...store.orders]}));}catch{}if(navigator.onLine){try{const config=JSON.parse(localStorage.getItem("village-kitchen-local-hub")||"{}");if(config.url&&config.token){try{const hubResponse=await fetch(config.url+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+config.token,"X-Idempotency-Key":order.id},body:JSON.stringify({id:order.id,branchId:profile.branchId,orderNumber:order.id,tableName:order.table,orderType:order.type,note:order.note,lines:order.lines.map(line=>({itemId:line.itemId,name:line.name,category:menu.find(m=>m.id===line.itemId)?.category||"Other",station:line.station||"kitchen",quantity:line.qty,unitPriceMinor:Math.round(line.price*100),guestNumber:line.guest}))})});if(!hubResponse.ok)throw new Error("Local hub rejected the order.");const hubResult=await hubResponse.json();if(Array.isArray(hubResult.printJobs)&&hubResult.printJobs.some((job:any)=>job.status!=="printed"))setNotice("Order reached the central device, but a printer needs attention.");else setNotice("Order received by the central device and sent to department printers.");}catch{setNotice("Central device is not reachable. Order remains queued on this device.");}}if(navigator.onLine){try{const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"Server rejected the order.");}const queue=JSON.parse(localStorage.getItem(storageKey+":pendingOrders")||"[]") as Order[];localStorage.setItem(storageKey+":pendingOrders",JSON.stringify(queue.filter(x=>x.id!==order.id)));}catch{setNotice("Order is saved locally and queued for cloud synchronisation.");}}else if(!config.url){setNotice("Offline order is saved on this device only. Configure the central Wi-Fi hub to share it with the other staff devices.");}}else{setNotice("Offline order saved on this device and queued for synchronisation.");}setDraftLines({});setGuestDrafts([]);setOrderNote("");setOrderStep("start");setMealPath(null);setModal(null);setView("Orders");if(navigator.onLine)setNotice("Order recorded. "+allGuests.length+" guest"+(allGuests.length===1?"":"s")+" added.");
+  const n=Date.now();
+  const order:Order={id:"VK-"+String(n).slice(-6),branch,table:orderType,type:orderType,lines,amount:lines.reduce((sum,l)=>sum+l.qty*l.price,0),status:"New",payment:"Unpaid",method:"Unspecified",createdAt:stamp(),note:orderNote};
+  setStore(p=>({...p,orders:[order,...p.orders]}));
+  let pending:Order[]=[];
+  try{pending=JSON.parse(localStorage.getItem(storageKey+":pendingOrders")||"[]");}catch{}
+  try{
+    localStorage.setItem(storageKey+":pendingOrders",JSON.stringify([...pending.filter(x=>x.id!==order.id),order]));
+    localStorage.setItem(storageKey,JSON.stringify({...store,orders:[order,...store.orders]}));
+  }catch{}
+  let hubAccepted=false;
+  let cloudAccepted=false;
+  let printNeedsAttention=false;
+  let hubConfigured=false;
+  try{
+    const config=JSON.parse(localStorage.getItem("village-kitchen-local-hub")||"{}");
+    hubConfigured=Boolean(config.url&&config.token);
+    if(hubConfigured){
+      const hubResponse=await fetch(String(config.url).replace(/\/+$/,"")+"/api/orders",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+config.token,"X-Idempotency-Key":order.id},
+        body:JSON.stringify({
+          id:order.id,branchId:profile.branchId,orderNumber:order.id,tableName:order.table,
+          orderType:order.type,note:order.note,
+          lines:order.lines.map(line=>({
+            itemId:line.itemId,name:line.name,category:menu.find(m=>m.id===line.itemId)?.category||"Other",
+            station:line.station||"kitchen",quantity:line.qty,unitPriceMinor:Math.round(line.price*100),guestNumber:line.guest
+          }))
+        })
+      });
+      if(!hubResponse.ok)throw new Error("Local hub rejected the order.");
+      const hubResult=await hubResponse.json();
+      hubAccepted=true;
+      printNeedsAttention=Array.isArray(hubResult.printJobs)&&hubResult.printJobs.some((job:any)=>job.status!=="printed");
+    }
+  }catch{hubAccepted=false;}
+  if(navigator.onLine){
+    try{
+      const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});
+      if(!response.ok)throw new Error("Shared server rejected the order.");
+      cloudAccepted=true;
+    }catch{cloudAccepted=false;}
+  }
+  if(cloudAccepted){
+    try{
+      const queue=JSON.parse(localStorage.getItem(storageKey+":pendingOrders")||"[]") as Order[];
+      localStorage.setItem(storageKey+":pendingOrders",JSON.stringify(queue.filter(x=>x.id!==order.id)));
+    }catch{}
+  }
+  setDraftLines({});setGuestDrafts([]);setOrderNote("");setOrderStep("start");setMealPath(null);setModal(null);setView("Orders");
+  if(hubAccepted&&printNeedsAttention)setNotice("Order saved on the central device. A kitchen/bar printer needs attention.");
+  else if(hubAccepted)setNotice("Order received by the central device and routed to its department printer.");
+  else if(!navigator.onLine&&hubConfigured)setNotice("Central device could not be reached. This order is saved on this phone only; retry when the hub is available.");
+  else if(!navigator.onLine)setNotice("Offline order saved on this device only. Connect the central Wi-Fi hub to share orders across staff devices.");
+  else if(cloudAccepted)setNotice("Order recorded and saved to the shared branch workspace.");
+  else setNotice("Order is saved locally and queued for cloud synchronisation.");
  }
  function addAnotherGuest(){
   if(!Object.values(draftLines).some(q=>q>0)){setNotice("Add this guest's meal before adding another guest.");return;}
