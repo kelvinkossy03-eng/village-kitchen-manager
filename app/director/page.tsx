@@ -1,10 +1,8 @@
 "use client";
 import AuthGate,{useAuthSession} from "@/components/AuthGate";
 import {useCallback,useEffect,useState} from "react";
-import {collection,getDocs,query,where,doc,updateDoc,setDoc} from "firebase/firestore";
-import {initializeApp,getApps} from "firebase/app";
-import {getAuth,createUserWithEmailAndPassword,deleteUser,sendPasswordResetEmail,signOut} from "firebase/auth";
-import {firebaseApp,firestore} from "@/lib/firebase";
+import {collection,getDocs,query,where,doc,updateDoc} from "firebase/firestore";
+import {firestore} from "@/lib/firebase";
 import {LogOut,RefreshCw,Building2,Users,BarChart3,Utensils,Receipt,ShieldCheck,Plus,Power,KeyRound,Save,ArrowLeft,Store} from "lucide-react";
 
 type BranchRow={id:string;name:string;branchCode?:string;active?:boolean};
@@ -12,8 +10,6 @@ type StaffRow={uid:string;displayName?:string;email?:string;role:string;branchId
 type MenuRow={id:string;name:string;category?:string;price:number;available?:boolean;branchId:string};
 type DataRow={id:string;[key:string]:any};
 const branchNames:Record<string,string>={"village-kitchen-1":"Village Kitchen 1","village-kitchen-2":"Village Kitchen 2"};
-const provisioningApp=getApps().find(app=>app.name==="staff-provisioning")||initializeApp(firebaseApp.options,"staff-provisioning");
-const provisioningAuth=getAuth(provisioningApp);
 const money=(n:number)=>"₦"+Math.round(n||0).toLocaleString("en-NG");
 const panel:React.CSSProperties={background:"#111713",border:"1px solid #26352b",borderRadius:15,padding:18};
 const field:React.CSSProperties={width:"100%",minHeight:44,padding:"10px 12px",borderRadius:9,border:"1px solid #35453a",background:"#0b100d",color:"#fff",boxSizing:"border-box"};
@@ -73,13 +69,31 @@ function DirectorWorkspace(){
  const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount??0),0);
  const today=new Date().toISOString().slice(0,10);
  const todaySales=paidOrders.filter(o=>String(o.createdAt||o.date||"").slice(0,10)===today).reduce((s,o)=>s+Number(o.amount??o.total??o.totalAmount??0),0);
- async function createStaff(e:React.FormEvent){e.preventDefault();if(!selected)return;setSaving(true);setError("");let createdUser:import("firebase/auth").User|null=null;try{
-  if(!/^\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
-  const credential=await createUserWithEmailAndPassword(provisioningAuth,draft.email.trim().toLowerCase(),draft.temporaryPin);createdUser=credential.user;
-  await setDoc(doc(firestore,"users",credential.user.uid),{email:draft.email.trim().toLowerCase(),displayName:draft.displayName.trim(),role:draft.role,branchId:selected,active:true,mustChangePin:true,createdAt:new Date().toISOString()});
-  await signOut(provisioningAuth);setNotice("Staff account created. Share the temporary six-digit PIN privately; staff must change it at first sign-in.");setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
- }catch(e){if(createdUser)await deleteUser(createdUser).catch(()=>undefined);setError(e instanceof Error?e.message:"Could not create staff account.");}finally{setSaving(false);}}
- async function staffAction(uid:string,action:string){setSaving(true);setError("");try{const ref=doc(firestore,"users",uid);if(action==="deactivate"||action==="activate"){await updateDoc(ref,{active:action==="activate"});setNotice(action==="activate"?"Staff account activated.":"Staff account deactivated. They will be blocked at their next sign-in.");}else if(action==="reset-pin"){const person=staff.find(s=>s.uid===uid);if(!person?.email)throw new Error("Staff email address is missing.");await sendPasswordResetEmail(provisioningAuth,person.email);setNotice("Password reset email sent. Staff can use it to set a new six-digit PIN.");}setPinReset(null);await loadBranch(selected);}catch(e){setError(e instanceof Error?e.message:"Staff update failed.");}finally{setSaving(false);}}
+ async function createStaff(e:React.FormEvent){
+  e.preventDefault();if(!selected)return;setSaving(true);setError("");
+  try{
+   if(!/^\\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
+   const result=await api("/api/director/staff",{method:"POST",body:JSON.stringify({...draft,branchId:selected})});
+   setNotice(result.message||"Staff account created. Share the temporary PIN privately; staff must change it at first sign-in.");
+   setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
+  }catch(e){setError(e instanceof Error?e.message:"Could not create staff account.");}
+  finally{setSaving(false);}
+ }
+ async function staffAction(uid:string,action:string){
+  setSaving(true);setError("");
+  try{
+   let temporaryPin="";
+   if(action==="reset-pin"){
+    const entered=window.prompt("Enter a new temporary six-digit PIN for this staff member:");
+    if(entered===null)return;
+    temporaryPin=entered.trim();
+    if(!/^\\d{6}$/.test(temporaryPin))throw new Error("Enter exactly six digits.");
+   }
+   const result=await api("/api/director/staff",{method:"PATCH",body:JSON.stringify({uid,action,temporaryPin})});
+   setNotice(result.message||"Staff account updated.");setPinReset(null);await loadBranch(selected);
+  }catch(e){setError(e instanceof Error?e.message:"Staff update failed.");}
+  finally{setSaving(false);}
+ }
  async function savePrice(item:MenuRow){setSaving(true);setError("");try{const price=Number(priceDraft[item.id]);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid price.");await updateDoc(doc(firestore,"menuItems",item.id),{price,updatedAt:new Date().toISOString(),updatedBy:user!.uid});setMenu(p=>p.map(m=>m.id===item.id?{...m,price}:m));setNotice("Price updated for "+item.name+".");}catch(e){setError(e instanceof Error?e.message:"Price update failed. Check the menu document branch permissions.");}finally{setSaving(false);}}
  const nav=[{id:"overview",label:"Overview",icon:BarChart3},{id:"staff",label:"Staff",icon:Users},{id:"menu",label:"Menu & prices",icon:Utensils},{id:"sales",label:"Sales",icon:Store},{id:"expenses",label:"Expenses & stock",icon:Receipt}] as const;
  return <main style={{minHeight:"100vh",background:"#080b09",color:"#f3f7f4",fontFamily:"Arial,sans-serif",padding:18}}>
