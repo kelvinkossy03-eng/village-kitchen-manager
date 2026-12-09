@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, query } from "@/lib/db";
+import { db } from "@/lib/db";
 import { ensureSchema } from "@/lib/schema";
 import { requireSession } from "@/lib/auth";
 
