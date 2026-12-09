@@ -1,7 +1,7 @@
 "use client";
 import { createContext,FormEvent,ReactNode,useContext,useEffect,useState } from "react";
 export type AccountRole="Director"|"Manager"|"Waiter";
-export type AccountProfile={role:AccountRole;active:boolean;displayName?:string;branchId?:string|null;mustChangePin?:boolean};
+export type AccountProfile={role:AccountRole;active:boolean;displayName?:string;branchId?:string|null;mustChangePin?:boolean;permissions?:{menuAdd?:boolean;menuEdit?:boolean;menuPrice?:boolean;menuRemove?:boolean;menuAvailability?:boolean;inventoryAdjust?:boolean}};
 type Session={user:{id:string;email:string};profile:AccountProfile;logout:()=>Promise<void>};
 const SessionContext=createContext<Session|null>(null);
 export function useAuthSession(){const value=useContext(SessionContext);if(!value)throw new Error("useAuthSession must be used inside AuthGate");return value;}
@@ -9,7 +9,7 @@ export default function AuthGate({children,allowedRoles=["Manager","Waiter"]}:{c
  const [user,setUser]=useState<{id:string;email:string}|null>(null),[profile,setProfile]=useState<AccountProfile|null>(null),[loading,setLoading]=useState(true);
  const [email,setEmail]=useState(""),[secret,setSecret]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [currentPin,setCurrentPin]=useState(""),[newPin,setNewPin]=useState(""),[changingPin,setChangingPin]=useState(false);
- async function refresh(){const r=await fetch("/api/auth/session",{cache:"no-store"});const data=await r.json();if(data.user){setUser({id:data.user.id,email:data.user.email});setProfile({role:data.user.role,active:true,displayName:data.user.displayName,branchId:data.user.branchId,mustChangePin:data.user.mustChangePin});}else{setUser(null);setProfile(null);}setLoading(false);}
+ async function refresh(){const r=await fetch("/api/auth/session",{cache:"no-store"});const data=await r.json();if(data.user){setUser({id:data.user.id,email:data.user.email});setProfile({role:data.user.role,active:true,displayName:data.user.displayName,branchId:data.user.branchId,mustChangePin:data.user.mustChangePin,permissions:data.user.permissions||{}});}else{setUser(null);setProfile(null);}setLoading(false);}
  useEffect(()=>{void refresh().catch(()=>{setError("Could not connect to the Neon database.");setLoading(false);});},[]);
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);try{const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,credential:secret,role:allowedRoles.includes("Director")?"Director":"Staff"})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Sign-in failed.");await refresh();}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
  async function changePin(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");if(!/^\d{6}$/.test(newPin)){setError("Your new PIN must contain six digits.");return;}setChangingPin(true);try{const r=await fetch("/api/auth/change-pin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({currentPin,newPin})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Could not change PIN.");await refresh();setCurrentPin("");setNewPin("");}catch(e){setError(e instanceof Error?e.message:"Could not change PIN.");}finally{setChangingPin(false);}}
