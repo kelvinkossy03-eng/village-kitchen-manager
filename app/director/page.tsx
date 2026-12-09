@@ -72,7 +72,7 @@ function DirectorWorkspace(){
  async function createStaff(e:React.FormEvent){
   e.preventDefault();if(!selected)return;setSaving(true);setError("");
   try{
-   if(!/^\\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
+   if(!/^\d{6}$/.test(draft.temporaryPin))throw new Error("Enter a six-digit temporary PIN.");
    const result=await api("/api/director/staff",{method:"POST",body:JSON.stringify({...draft,branchId:selected})});
    setNotice(result.message||"Staff account created. Share the temporary PIN privately; staff must change it at first sign-in.");
    setDraft({displayName:"",email:"",role:"Waiter",temporaryPin:""});setShowCreate(false);await loadBranch(selected);
@@ -87,7 +87,7 @@ function DirectorWorkspace(){
     const entered=window.prompt("Enter a new temporary six-digit PIN for this staff member:");
     if(entered===null)return;
     temporaryPin=entered.trim();
-    if(!/^\\d{6}$/.test(temporaryPin))throw new Error("Enter exactly six digits.");
+    if(!/^\d{6}$/.test(temporaryPin))throw new Error("Enter exactly six digits.");
    }
    const result=await api("/api/director/staff",{method:"PATCH",body:JSON.stringify({uid,action,temporaryPin})});
    setNotice(result.message||"Staff account updated.");setPinReset(null);await loadBranch(selected);
