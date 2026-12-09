@@ -52,7 +52,7 @@ export async function PUT(request: Request) {
     const merged = new Map<string, any>();
     for (const order of currentOrders) if (order?.id) merged.set(String(order.id), order);
     for (const order of incomingOrders) if (order?.id) merged.set(String(order.id), order);
-    const data = { ...prior, ...incoming, orders: Array.from(merged.values()) };
+    const data = { ...prior, ...incoming, menu: currentMenu.length===0 && !permission.menuAdd ? currentMenu : nextMenu, orders: Array.from(merged.values()) };
     const result = await client.query(
       "UPDATE vk_workspaces SET data=$1::jsonb,updated_at=NOW(),updated_by=$2 WHERE branch_id=$3 RETURNING updated_at",
       [JSON.stringify(data), user.id, user.branchId],
