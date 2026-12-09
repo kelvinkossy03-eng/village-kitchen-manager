@@ -190,3 +190,88 @@ td{border-color:#26372d!important;color:#c4d0c7!important}
 .print-job-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .print-job-actions .outline-btn{min-height:34px;padding:0 10px}
 @media(max-width:520px){.print-job-row{align-items:flex-start;flex-direction:column}.print-job-actions{width:100%;justify-content:space-between}}
+
+
+/* Village Kitchen — Luxury Black & Champagne Gold */
+:root{
+  --ink:#f4eee3;--muted:#b8ad9d;--line:#393128;--green:#d7b878;--bg:#090807;--white:#15120f;
+  color-scheme:dark;
+}
+html,body,.app-shell{background:#090807!important;color:#f4eee3!important}
+.sidebar,.topbar,.mobile-bottom{background:#100e0b!important;border-color:#393128!important}
+.sidebar{box-shadow:8px 0 30px #0005}
+.brand-mark{background:#332819!important;color:#e5c98f!important}
+.brand b,.crumb b,.profile b,.panel h2,.panel-head h2,.flow-heading,.category-price-title b{color:#f7f0e4!important}
+.brand span,.branch-label,.nav-label,.crumb,.eyebrow,.subhead,.muted-copy,.panel-head p{color:#b8ad9d!important}
+.branch-select,.outline-btn,.search-box,.service-pick,.category-chip,.quick-menu-item,.order-choice,.flow-item,.flow-back,.flow-review,.category-price-row,.category-price-panel,.role-switch,.role-option.active,.setting-action,.field-label input,.field-label select,.field-label textarea,.modal input,.modal select,.modal textarea{
+ background:#191510!important;color:#f2eadc!important;border-color:#443a2c!important
+}
+.nav-item{color:#c0b5a5!important}
+.nav-item.selected,.role-option.active{background:#352a1b!important;color:#efd49c!important}
+.nav-count,.nav-alert{background:#3a2c19!important;color:#efd49c!important}
+.sync-card,.chart-empty,.category-price-panel,.flow-empty{background:#17130f!important;border-color:#403629!important}
+.sync-card p,.sync-card small,.profile span,.stat-top,.stat-foot,.stock-watch span,.empty-state,.order-choice>small,.flow-item>span,.flow-subheading,.category-price-title span{color:#b8ad9d!important}
+.online-dot{background:#d7b878!important}
+.profile{border-color:#393128!important}
+.avatar,.top-avatar{background:#3a2d1d!important;color:#f0d49a!important}
+.connection{color:#e4c789!important}
+.branch-pill{background:#292117!important;color:#d6c7ad!important}
+.icon-btn{color:#c9bda9!important}
+.content{color:#f4eee3!important}
+h1,.stat-value,.hero-sales,.shift-amount{color:#f7f0e4!important}
+.stat-card,.panel,.modal,.install-help{background:#15120f!important;border-color:#393128!important;color:#f4eee3!important;box-shadow:0 10px 30px #0005}
+.stat-icon.green,.stat-icon.blue,.stat-icon.purple,.stat-icon.orange{background:#382c1d!important;color:#e5c98f!important}
+.primary-btn,.category-price-row button,.install-app-btn{background:#d7b878!important;border-color:#d7b878!important;color:#171108!important;box-shadow:none!important}
+.primary-btn:hover,.install-app-btn:hover{background:#e8ce98!important}
+.outline-btn,.text-btn{color:#e1cfaa!important}
+.outline-btn:hover,.service-pick:hover,.category-chip:hover,.flow-back:hover{border-color:#d7b878!important;background:#282015!important}
+.live-tag,.shift-state.open,.low-tag,.price-unset{background:#382c1d!important;color:#efd49c!important}
+.shift-state.closed{background:#3a241b!important;color:#edb49b!important}
+.hero-sales span,.chart-caption,.order-flow-top>span,.order-service-row>span{color:#b8ad9d!important}
+.mini-bars{border-color:#393128!important}
+.mini-bars div{background:linear-gradient(180deg,#e7ce99,#80633a)!important}
+table{color:#f2eadc!important}
+th{background:#211b14!important;color:#c7b99f!important}
+td{border-color:#393128!important;color:#d8cdbb!important}
+.amount,.order-id{color:#e8cc91!important}
+.search-box input,.category-price-row input{background:#0e0c09!important;color:#f7f0e4!important}
+.search-box{color:#c9bda9!important}
+.category-price-row label{color:#d8cdbb!important}
+.order-choice,.flow-item{background:#191510!important;color:#f7f0e4!important}
+.order-choice:active,.flow-item.selected,.category-chip.active,.service-pick.active{background:#3a2d1c!important;border-color:#d7b878!important;color:#f0d49a!important}
+.flow-review-line,.order-flow-top,.order-service-row{border-color:#393128!important}
+.flow-review-line b,.flow-review-line span{color:#f2eadc!important}
+.modal-backdrop,.install-help-backdrop{background:#000c!important;backdrop-filter:blur(5px)}
+.modal-head,.detail-row,.detail-line,.detail-total{border-color:#393128!important}
+.modal p,.modal label,.detail-row span{color:#c9bda9!important}
+.notice,.notice.info,.notice.warning{background:#211a12!important;border-color:#51412b!important;color:#eadfc9!important}
+.toast{background:#241c12!important;border:1px solid #6c5530!important;color:#f7f0e4!important;box-shadow:0 12px 35px #0008}
+.footer-note{color:#a99d8a!important;border-color:#393128!important}
+.progress{background:#393128!important}
+.progress i{background:#d7b878!important}
+.mobile-bottom{box-shadow:0 -8px 24px #0006}
+.mobile-bottom button{color:#b8ad9d!important}
+.mobile-bottom button.active{color:#e4c789!important}
+.mobile-bottom svg{color:inherit}
+.install-help h2,.install-help p{color:#f7f0e4!important}
+.install-help .install-help-note{color:#b8ad9d!important}
+.install-help{background:#15120f!important}
+.flow-back{color:#efd49c!important}
+.ticket{background:#191510!important;border-color:#443a2c!important;border-top-color:#d7b878!important}
+.ticket-top b,.ticket-lines b{color:#e8cc91!important}
+.food-icon,.staff-avatar{background:#382c1d!important;color:#e5c98f!important}
+.menu-card{background:#191510!important;border-color:#393128!important}
+.menu-card>b,.menu-price{color:#f7f0e4!important}
+.menu-card-actions{border-color:#393128!important}
+.menu-card-actions button{color:#d0c3ad!important}
+.count-pill{background:#302619!important;color:#e2c98f!important}
+.role-switch{background:#191510!important;border-color:#393128!important}
+.role-option{color:#b8ad9d!important}
+.role-option.active{background:#3a2d1c!important;color:#f0d49a!important}
+@media(max-width:760px){
+ .topbar{background:#100e0b!important}
+ .welcome-actions .primary-btn{min-height:42px}
+ .panel,.stat-card{border-radius:14px}
+ .content{padding-bottom:82px}
+ .mobile-bottom{padding-bottom:env(safe-area-inset-bottom)}
+}
