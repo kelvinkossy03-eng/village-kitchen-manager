@@ -30,6 +30,25 @@ export async function PUT(request: Request) {
     const prior = (current.rows[0]?.data || {}) as Record<string, any>;
     const incomingOrders = Array.isArray(incoming.orders) ? incoming.orders : [];
     const currentOrders = Array.isArray(prior.orders) ? prior.orders : [];
+    const currentMenu = Array.isArray(prior.menu) ? prior.menu : [];
+    const nextMenu = Array.isArray(incoming.menu) ? incoming.menu : currentMenu;
+    const byId = (items:any[]) => new Map(items.filter(x=>x?.id).map(x=>[String(x.id),x]));
+    const beforeMenu = byId(currentMenu), afterMenu = byId(nextMenu);
+    const permission = user.permissions || {};
+    for (const [id, oldItem] of beforeMenu) {
+      const nextItem:any = afterMenu.get(id);
+      if (!nextItem) { if (!permission.menuRemove) throw new Error("Director permission required to remove menu items."); continue; }
+      if (Number(oldItem.price)!==Number(nextItem.price) && !permission.menuPrice) throw new Error("Director permission required to change menu prices.");
+      if (Boolean(oldItem.available)!==Boolean(nextItem.available) && !permission.menuAvailability) throw new Error("Director permission required to change item availability.");
+      const oldOther={...oldItem,price:undefined,available:undefined};
+      const nextOther={...nextItem,price:undefined,available:undefined};
+      if (JSON.stringify(oldOther)!==JSON.stringify(nextOther) && !permission.menuEdit) throw new Error("Director permission required to edit menu items.");
+    }
+    for (const [id] of afterMenu) if (!beforeMenu.has(id) && !permission.menuAdd) throw new Error("Director permission required to add menu items.");
+    const oldStock = Array.isArray(prior.stock) ? prior.stock : [];
+    const nextStock = Array.isArray(incoming.stock) ? incoming.stock : oldStock;
+    if (JSON.stringify(oldStock)!==JSON.stringify(nextStock) && !permission.inventoryAdjust) throw new Error("Director permission required to adjust inventory.");
+    if (JSON.stringify(prior.categoryPrices||{})!==JSON.stringify(incoming.categoryPrices||{}) && !permission.menuPrice) throw new Error("Director permission required to change category prices.");
     const merged = new Map<string, any>();
     for (const order of currentOrders) if (order?.id) merged.set(String(order.id), order);
     for (const order of incomingOrders) if (order?.id) merged.set(String(order.id), order);
