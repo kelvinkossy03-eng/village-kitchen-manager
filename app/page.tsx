@@ -135,7 +135,7 @@ function StaffWorkspace(){
   if(allGuests.some(g=>Object.keys(g).some(id=>{const m=menu.find(x=>x.id===id);return m&&m.price<=0;}))){setNotice("Some selected items have no price yet. Ask the admin to set their prices first.");return;}
   const lines=allGuests.flatMap((guest,index)=>Object.entries(guest).filter(([,q])=>q>0).map(([id,qty])=>{const m=menu.find(x=>x.id===id)!;return {itemId:id,name:m.name,qty,price:m.price,guest:index+1,station:m.station||(m.category.toLowerCase()==="drinks"?"bar":"kitchen")};}));
   const n=Date.now();
-  const order:Order={id:"VK-"+String(n).slice(-6),branch,table:orderType,type:orderType,lines,amount:lines.reduce((sum,l)=>sum+l.qty*l.price,0),status:"New",payment:"Unpaid",method:"Unspecified",createdAt:stamp(),note:orderNote};
+  const order:Order={id:"VK-"+String(n),branch,table:orderType,type:orderType,lines,amount:lines.reduce((sum,l)=>sum+l.qty*l.price,0),status:"New",payment:"Unpaid",method:"Unspecified",createdAt:stamp(),note:orderNote};
   setStore(p=>({...p,orders:[order,...p.orders]}));
   let pending:Order[]=[];
   try{pending=JSON.parse(localStorage.getItem(storageKey+":pendingOrders")||"[]");}catch{}
