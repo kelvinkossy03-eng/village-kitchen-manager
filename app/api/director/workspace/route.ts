@@ -4,6 +4,7 @@ import { ensureSchema } from "@/lib/schema";
 import { requireSession } from "@/lib/auth";
 
 // Keep the Director workspace API on the Git-connected deployment path.
+// Group pricing and stock thresholds are shared by the Director and branch POS.
 const valid=["village-kitchen-1","village-kitchen-2"];
 const starterMenu=[
  {id:"vk1",name:"Abi soup",category:"Soup",price:3500,available:true},
