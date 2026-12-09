@@ -1,4 +1,4 @@
-const CACHE_NAME = "village-kitchen-shell-v1";
+const CACHE_NAME = "village-kitchen-shell-v2";
 const APP_SHELL = ["/", "/icon.svg"];
 
 self.addEventListener("install", event => {
