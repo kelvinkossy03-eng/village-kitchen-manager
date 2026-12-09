@@ -1,6 +1,8 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, existsSync } from "node:fs";
+import { mkdirSync } from "node:fs";
+import { writeFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -85,7 +87,14 @@ async function printJob(jobId) {
   try {
     // Pair the thermal printer to the hub operating system and expose it as a CUPS printer.
     // The app sends jobs only through this central device; phones never print directly.
-    await execFileAsync("lp", ["-d", job.printer_name, "-o", "raw"], { input: job.ticket_text, timeout: 15000 });
+    const tempDir = await mkdtemp(resolve(tmpdir(), "vk-print-"));
+    const tempFile = resolve(tempDir, "ticket.txt");
+    try {
+      await writeFile(tempFile, job.ticket_text, "utf8");
+      await execFileAsync("lp", ["-d", job.printer_name, "-o", "raw", tempFile], { timeout: 15000 });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
     db.prepare("UPDATE print_jobs SET status='printed',printed_at=?,last_error=NULL WHERE id=?").run(now(), jobId);
   } catch (error) {
     db.prepare("UPDATE print_jobs SET status='failed',last_error=? WHERE id=?").run(String(error?.message || error).slice(0, 500), jobId);
