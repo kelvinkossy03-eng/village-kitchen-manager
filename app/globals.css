@@ -99,3 +99,84 @@
 .install-help p{font-size:12px;line-height:1.65;color:#58685f;margin:10px 0}
 .install-help .install-help-note{font-size:10px;color:#849188;margin:15px 0}
 @media(max-width:760px){.top-actions{gap:7px}.install-app-btn{min-height:31px;padding:0 8px;font-size:9px}.top-actions .connection{font-size:0;gap:0}.top-actions .connection svg{width:16px;height:16px}}
+
+
+/* Village Kitchen v2 visual system — deep charcoal, fresh green, high contrast */
+:root{
+ --ink:#f2f7f3;--muted:#9aa99f;--line:#26372d;--green:#65df91;--bg:#070b08;--white:#111914;
+ color-scheme:dark;
+}
+html,body{background:#070b08!important;color:#f2f7f3!important}
+body{font-family:'DM Sans',sans-serif}
+button,input,select,textarea{color-scheme:dark}
+button{transition:background .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #65df91!important;outline-offset:2px}
+.app-shell{background:#070b08!important;color:#f2f7f3!important}
+.sidebar,.topbar,.mobile-bottom{background:#0d130f!important;border-color:#26372d!important}
+.sidebar{box-shadow:8px 0 30px #0002}
+.brand-mark{background:#173b27!important;color:#78efa1!important}
+.brand b,.crumb b,.profile b,.panel h2,.panel-head h2,.flow-heading{color:#f2f7f3!important}
+.brand span,.branch-label,.nav-label,.crumb,.eyebrow,.subhead,.muted-copy,.panel-head p{color:#9aa99f!important}
+.branch-select,.outline-btn,.search-box,.service-pick,.category-chip,.quick-menu-item,.order-choice,.flow-item,.flow-back,.flow-review,.category-price-row,.category-price-panel,.role-switch,.role-option.active,.setting-action,.field-label input,.field-label select,.field-label textarea,.modal input,.modal select,.modal textarea{
+ background:#111a14!important;color:#edf5ef!important;border-color:#2b4032!important
+}
+.nav-item{color:#a5b2a8!important}
+.nav-item.selected,.role-option.active{background:#183b27!important;color:#82eea7!important}
+.nav-count,.nav-alert{background:#173b27!important;color:#8aefac!important}
+.sync-card,.chart-empty,.category-price-panel,.flow-empty{background:#101a13!important;border-color:#263a2c!important}
+.sync-card p,.sync-card small,.profile span,.stat-top,.stat-foot,.stock-watch span,.empty-state,.order-choice>small,.flow-item>span,.flow-subheading,.category-price-title span{color:#9aa99f!important}
+.online-dot{background:#65df91!important}
+.profile{border-color:#26372d!important}
+.avatar,.top-avatar{background:#173b27!important;color:#83eda7!important}
+.connection{color:#78eaa0!important}
+.branch-pill{background:#17231b!important;color:#b4c5b8!important}
+.icon-btn{color:#b1c0b5!important}
+.content{color:#f2f7f3!important}
+h1,.stat-value,.hero-sales,.shift-amount{color:#f4f8f5!important}
+.stat-card,.panel,.modal,.install-help{background:#101712!important;border-color:#26372d!important;color:#f2f7f3!important;box-shadow:0 10px 30px #0002}
+.stat-icon.green,.stat-icon.blue,.stat-icon.purple,.stat-icon.orange{background:#173b27!important;color:#83eda7!important}
+.primary-btn,.category-price-row button,.install-app-btn{background:#65df91!important;border-color:#65df91!important;color:#07140b!important;box-shadow:none!important}
+.primary-btn:hover,.install-app-btn:hover{background:#82efa8!important}
+.outline-btn,.text-btn{color:#b8c8bc!important}
+.outline-btn:hover,.service-pick:hover,.category-chip:hover,.flow-back:hover{border-color:#65df91!important;background:#17271c!important}
+.live-tag,.shift-state.open,.low-tag,.price-unset{background:#173b27!important;color:#8aefac!important}
+.shift-state.closed{background:#3a2b17!important;color:#f0c27e!important}
+.hero-sales span,.chart-caption,.order-flow-top>span,.order-service-row>span{color:#9aa99f!important}
+.mini-bars{border-color:#26372d!important}
+.mini-bars div{background:linear-gradient(180deg,#65df91,#245c39)!important}
+.table-wrap{border-color:#26372d!important}
+table{color:#edf5ef!important}
+th{background:#151f18!important;color:#9eafa3!important}
+td{border-color:#26372d!important;color:#c4d0c7!important}
+.amount,.order-id{color:#8cebad!important}
+.status,.pay-status{border:1px solid #344b3a!important}
+.search-box input,.category-price-row input{background:#0a100c!important;color:#f2f7f3!important}
+.search-box{color:#aab9ae!important}
+.category-price-row label{color:#c4d0c7!important}
+.category-price-title b{color:#f2f7f3!important}
+.order-choice,.flow-item{background:#121b15!important;color:#f2f7f3!important}
+.order-choice:active,.flow-item.selected,.category-chip.active,.service-pick.active{background:#1b422b!important;border-color:#65df91!important;color:#91f0b0!important}
+.flow-review-line,.order-flow-top,.order-service-row{border-color:#26372d!important}
+.flow-review-line b,.flow-review-line span{color:#e9f2eb!important}
+.modal-backdrop,.install-help-backdrop{background:#000b!important;backdrop-filter:blur(5px)}
+.modal-head,.detail-row,.detail-line,.detail-total{border-color:#26372d!important}
+.modal p,.modal label,.detail-row span{color:#b5c4b9!important}
+.notice,.notice.info,.notice.warning{background:#142019!important;border-color:#2c4433!important;color:#d8e6db!important}
+.toast{background:#15251a!important;border:1px solid #365840!important;color:#f2f7f3!important;box-shadow:0 12px 35px #0008}
+.footer-note{color:#829388!important;border-color:#26372d!important}
+.progress{background:#26372d!important}
+.progress i{background:#65df91!important}
+.mobile-bottom{box-shadow:0 -8px 24px #0004}
+.mobile-bottom button{color:#9eafa3!important}
+.mobile-bottom button.active{color:#78eaa0!important}
+.mobile-bottom svg{color:inherit}
+.install-help h2,.install-help p{color:#f2f7f3!important}
+.install-help .install-help-note{color:#9aa99f!important}
+.install-help{background:#101712!important}
+@media(max-width:760px){
+ .topbar{background:#0d130f!important}
+ .welcome-actions .primary-btn{min-height:42px}
+ .panel,.stat-card{border-radius:14px}
+ .content{padding-bottom:82px}
+ .mobile-bottom{padding-bottom:env(safe-area-inset-bottom)}
+}
