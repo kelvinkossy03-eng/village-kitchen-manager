@@ -1,4 +1,6 @@
 import http from "node:http";
+import https from "node:https";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { writeFile, mkdtemp, rm } from "node:fs/promises";
@@ -16,6 +18,8 @@ const DB_PATH = resolve(process.env.HUB_DB_PATH || "./data/village-kitchen.sqlit
 const KITCHEN_PRINTER = process.env.KITCHEN_PRINTER || "";
 const BAR_PRINTER = process.env.BAR_PRINTER || "";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH || "";
+const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH || "";
 
 if (TOKEN.length < 32) {
   console.error("HUB_API_TOKEN must be a random secret of at least 32 characters.");
@@ -129,7 +133,7 @@ const createOrder = db.transaction(order => {
 });
 const validStation = value => value === "bar" ? "bar" : "kitchen";
 
-const server = http.createServer(async (req, res) => {
+const requestHandler = async (req, res) => {
   res.setHeader("access-control-allow-origin", ALLOWED_ORIGIN);
   res.setHeader("access-control-allow-methods", "GET,POST,PATCH,OPTIONS");
   res.setHeader("access-control-allow-headers", "content-type,authorization,x-idempotency-key");
@@ -202,7 +206,10 @@ const server = http.createServer(async (req, res) => {
     console.error(error);
     return json(res, 500, { error: error instanceof Error ? error.message : "Local hub error." });
   }
-});
-server.listen(PORT, HOST, () => console.log("Village Kitchen local hub listening on http://" + HOST + ":" + PORT));
+};
+const server = HTTPS_KEY_PATH && HTTPS_CERT_PATH
+  ? https.createServer({ key: readFileSync(HTTPS_KEY_PATH), cert: readFileSync(HTTPS_CERT_PATH) }, requestHandler)
+  : http.createServer(requestHandler);
+server.listen(PORT, HOST, () => console.log("Village Kitchen local hub listening on " + (HTTPS_KEY_PATH ? "https://" : "http://") + HOST + ":" + PORT));
 process.on("SIGINT", () => { db.close(); process.exit(0); });
 process.on("SIGTERM", () => { db.close(); process.exit(0); });
