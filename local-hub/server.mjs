@@ -21,7 +21,7 @@ const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH || "";
 const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH || "";
 
-if (TOKEN.length < 32) {
+if (Boolean(HTTPS_KEY_PATH) !== Boolean(HTTPS_CERT_PATH)) {\n  console.error("Set both HTTPS_KEY_PATH and HTTPS_CERT_PATH, or leave both empty.");\n  process.exit(1);\n}\nif (TOKEN.length < 32) {
   console.error("HUB_API_TOKEN must be a random secret of at least 32 characters.");
   process.exit(1);
 }
@@ -152,7 +152,7 @@ const requestHandler = async (req, res) => {
       const body = await readBody(req);
       const id = String(body.id || req.headers["x-idempotency-key"] || randomUUID());
       const existing = db.prepare("SELECT payload_json,status,payment_status,total_minor,created_at FROM orders WHERE id=?").get(id);
-      if (existing) return json(res, 200, { order: { ...JSON.parse(existing.payload_json), status: existing.status, paymentStatus: existing.payment_status, totalMinor: existing.total_minor, createdAt: existing.created_at }, duplicate: true });
+      if (existing) return json(res, 200, { order: { ...JSON.parse(existing.payload_json), status: existing.status, paymentStatus: existing.payment_status, totalMinor: existing.total_minor, createdAt: existing.created_at }, printJobs: db.prepare("SELECT id,station,status,last_error FROM print_jobs WHERE order_id=?").all(id), duplicate: true });
       if (!["village-kitchen-1","village-kitchen-2"].includes(body.branchId)) return json(res, 400, { error: "Unknown branch." });
       if (!Array.isArray(body.lines) || body.lines.length < 1 || body.lines.length > 100) return json(res, 400, { error: "An order must contain 1 to 100 lines." });
       const lines = body.lines.map(line => ({
