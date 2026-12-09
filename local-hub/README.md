@@ -23,7 +23,7 @@ npm install
 cp .env.example .env
 ```
 
-Set `HUB_API_TOKEN` to a long random secret (at least 32 characters). Set `KITCHEN_PRINTER` and `BAR_PRINTER` to the exact CUPS queue names. Keep the SQLite file on persistent storage and back it up.
+Set `HUB_API_TOKEN` to a long random secret (at least 32 characters). Set `KITCHEN_PRINTER` and `BAR_PRINTER` to the exact CUPS queue names. Configure `HTTPS_KEY_PATH` and `HTTPS_CERT_PATH` with a certificate whose SAN matches the hub address used on staff devices. The certificate authority must be trusted by those devices; otherwise browsers will reject the connection. Keep the SQLite file on persistent storage and back it up.
 
 Start it with:
 
@@ -31,7 +31,7 @@ Start it with:
 npm start
 ```
 
-The health endpoint is `http://CENTRAL-DEVICE-IP:8787/health`. All /api endpoints require `Authorization: Bearer HUB_API_TOKEN`.
+The health endpoint is `https://CENTRAL-DEVICE-HOST:8787/health` when TLS is configured. Use that same HTTPS address in each staff device's **Connect central Wi-Fi device** panel. All /api endpoints require `Authorization: Bearer HUB_API_TOKEN`. HTTP mode is only suitable for local development; modern browsers block it from the production HTTPS staff app.
 
 ## Current API
 
