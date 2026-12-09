@@ -6,8 +6,10 @@ export function ensureSchema(){if(!ready)ready=(async()=>{
  role TEXT NOT NULL CHECK (role IN ('Director','Manager','Waiter')),
  branch_id TEXT, active BOOLEAN NOT NULL DEFAULT TRUE, password_hash TEXT, pin_hash TEXT,
  must_change_pin BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
- updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_login_at TIMESTAMPTZ
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_login_at TIMESTAMPTZ,
+ permissions JSONB NOT NULL DEFAULT '{}'::jsonb
  )`);
+ await query("ALTER TABLE vk_users ADD COLUMN IF NOT EXISTS permissions JSONB NOT NULL DEFAULT '{}'::jsonb");
  await query(`CREATE TABLE IF NOT EXISTS vk_workspaces (
  branch_id TEXT PRIMARY KEY, data JSONB NOT NULL DEFAULT '{}'::jsonb,
  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_by TEXT
