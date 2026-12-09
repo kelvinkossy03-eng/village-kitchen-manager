@@ -87,7 +87,7 @@ function DirectorWorkspace(){
   </header>
   <section style={{maxWidth:1120,margin:"22px auto"}}>
    <p style={{color:"#aab7ad"}}>Welcome, {profile.displayName||"Director"}. Select a restaurant to manage its staff, menu, prices and available records.</p>
-   {!selected?<div style={{...panel,marginTop:18}}>{loading?"Loading restaurants…":"No restaurant branches found in Firestore."}</div>:<>
+   {!selected?<div style={{...panel,marginTop:18}}>{loading?"Loading restaurants…":"No restaurant branches are configured in Neon."}</div>:<>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",margin:"20px 0"}}>
      <div style={{display:"flex",gap:10,alignItems:"center"}}><Building2 color="#a4e6ae"/><select aria-label="Select restaurant" value={selected} onChange={e=>setSelected(e.target.value)} style={{...field,minWidth:220}}>{branches.map(b=><option key={b.id} value={b.id}>{b.name||branchNames[b.id]||b.id}</option>)}</select></div>
      <button onClick={()=>void loadBranch(selected)} style={secondary}><RefreshCw size={15}/> Refresh restaurant data</button>
