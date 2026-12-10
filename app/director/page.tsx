@@ -9,10 +9,10 @@ type MenuRow={id:string;name:string;category?:string;price:number;available?:boo
 type DataRow={id:string;[key:string]:any};
 const branchNames:Record<string,string>={"village-kitchen-1":"Village Kitchen 1","village-kitchen-2":"Village Kitchen 2"};
 const money=(n:number)=>"₦"+Math.round(n||0).toLocaleString("en-NG");
-const panel:React.CSSProperties={background:"#ffffff",border:"1px solid #e4ebe6",borderRadius:15,padding:18};
-const field:React.CSSProperties={width:"100%",minHeight:44,padding:"10px 12px",borderRadius:9,border:"1px solid #dce6df",background:"#ffffff",color:"#fff",boxSizing:"border-box"};
-const primary:React.CSSProperties={background:"#12865c",color:"#ffffff",border:0,borderRadius:9,padding:"11px 14px",fontWeight:700,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:7};
-const secondary:React.CSSProperties={background:"#1a241d",color:"#26372e",border:"1px solid #dce6df",borderRadius:9,padding:"10px 12px",cursor:"pointer",display:"inline-flex",alignItems:"center",gap:7};
+const panel:React.CSSProperties={background:"#1b1e1c",border:"1px solid #343a36",borderRadius:16,padding:18};
+const field:React.CSSProperties={width:"100%",minHeight:44,padding:"10px 12px",borderRadius:9,border:"1px solid #383e3a",background:"#202321",color:"#f1f4f1",boxSizing:"border-box"};
+const primary:React.CSSProperties={background:"#08c65a",color:"#07150c",border:0,borderRadius:9,padding:"11px 14px",fontWeight:700,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:7};
+const secondary:React.CSSProperties={background:"#202321",color:"#e6ece7",border:"1px solid #383e3a",borderRadius:9,padding:"10px 12px",cursor:"pointer",display:"inline-flex",alignItems:"center",gap:7};
 function DirectorWorkspace(){
  const {profile,logout}=useAuthSession();
  const [branches,setBranches]=useState<BranchRow[]>([]);
@@ -92,13 +92,13 @@ function DirectorWorkspace(){
  async function saveGroupPrice(category:string){setSaving(true);setError("");try{const price=Number(groupPriceDraft[category]);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid group price.");await api("/api/director/workspace",{method:"PATCH",body:JSON.stringify({branchId:selected,category,price})});setMenu(items=>items.map(m=>m.category?.toLowerCase()===category.toLowerCase()?{...m,price}:m));setNotice(category+" price applied to every item in the group.");}catch(e){setError(e instanceof Error?e.message:"Could not update group price.");}finally{setSaving(false);}}
  async function savePrice(item:MenuRow){setSaving(true);setError("");try{const price=Number(priceDraft[item.id]);if(!Number.isFinite(price)||price<0)throw new Error("Enter a valid price.");await api("/api/director/workspace",{method:"PATCH",body:JSON.stringify({branchId:selected,itemId:item.id,price})});setMenu(p=>p.map(m=>m.id===item.id?{...m,price}:m));setNotice("Price updated for "+item.name+".");}catch(e){setError(e instanceof Error?e.message:"Price update failed.");}finally{setSaving(false);}}
  const nav=[{id:"overview",label:"Overview",icon:BarChart3},{id:"staff",label:"Staff",icon:Users},{id:"menu",label:"Menu & prices",icon:Utensils},{id:"sales",label:"Sales",icon:Store},{id:"expenses",label:"Expenses & stock",icon:Receipt}] as const;
- return <main style={{minHeight:"100vh",background:"#f6f9f7",color:"#26372e",fontFamily:"Arial,sans-serif",padding:18}}>
-  <header style={{maxWidth:1120,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,borderBottom:"1px solid #e4ebe6",paddingBottom:16}}>
-   <div><div style={{color:"#12865c",fontSize:11,letterSpacing:2,fontWeight:700}}>VILLAGE KITCHEN · DIRECTOR</div><h1 style={{margin:"7px 0 0",fontSize:25}}>Director dashboard</h1></div>
+ return <main style={{minHeight:"100vh",background:"#101110",color:"#f1f4f1",fontFamily:"Arial,sans-serif",padding:18}}>
+  <header style={{maxWidth:1120,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,borderBottom:"1px solid #343a36",paddingBottom:16}}>
+   <div><div style={{color:"#58df89",fontSize:11,letterSpacing:2,fontWeight:700}}>VILLAGE KITCHEN · DIRECTOR</div><h1 style={{margin:"7px 0 0",fontSize:25}}>Director dashboard</h1></div>
    <button onClick={logout} style={secondary}><LogOut size={16}/> Sign out</button>
   </header>
   <section style={{maxWidth:1120,margin:"22px auto"}}>
-   <p style={{color:"#718078"}}>Welcome, {profile.displayName||"Director"}. Select a restaurant to manage its staff, menu, prices and available records.</p>
+   <p style={{color:"#a2aaa5"}}>Welcome, {profile.displayName||"Director"}. Select a restaurant to manage its staff, menu, prices and available records.</p>
    {!selected?<div style={{...panel,marginTop:18}}>{loading?"Loading restaurants…":"No restaurant branches are configured in Neon."}</div>:<>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",margin:"20px 0"}}>
      <div style={{display:"flex",gap:10,alignItems:"center"}}><Building2 color="#12865c"/><select aria-label="Select restaurant" value={selected} onChange={e=>setSelected(e.target.value)} style={{...field,minWidth:220}}>{branches.map(b=><option key={b.id} value={b.id}>{b.name||branchNames[b.id]||b.id}</option>)}</select></div>
@@ -113,7 +113,7 @@ function DirectorWorkspace(){
      </div><div style={{...panel,marginTop:14,lineHeight:1.7,color:"#718078"}}><ShieldCheck color="#12865c" size={18}/> These figures are calculated from records currently present in the Neon PostgreSQL. The staff POS is not yet connected to the central Wi-Fi server, so these figures are not a complete live sales report until that later stage is built.</div></>}
     {section==="staff"&&<div style={panel}>
      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}><div><h2 style={{margin:"0 0 5px"}}>Staff accounts</h2><p style={{margin:0,color:"#718078",fontSize:13}}>Accounts assigned to {branch?.name||branchNames[selected]||selected}</p></div><button style={primary} onClick={()=>setShowCreate(v=>!v)}><Plus size={16}/> Add staff</button></div>
-     {showCreate&&<form onSubmit={createStaff} style={{marginTop:18,padding:15,border:"1px solid #dce6df",borderRadius:12,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12}}>
+     {showCreate&&<form onSubmit={createStaff} style={{marginTop:18,padding:15,border:"1px solid #383e3a",borderRadius:12,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12}}>
       <label style={{fontSize:12,color:"#718078"}}>Full name<input required value={draft.displayName} onChange={e=>setDraft(p=>({...p,displayName:e.target.value}))} style={{...field,marginTop:6}}/></label>
       <label style={{fontSize:12,color:"#718078"}}>Email address<input required type="email" value={draft.email} onChange={e=>setDraft(p=>({...p,email:e.target.value}))} style={{...field,marginTop:6}}/></label>
       <label style={{fontSize:12,color:"#718078"}}>Role<select value={draft.role} onChange={e=>setDraft(p=>({...p,role:e.target.value}))} style={{...field,marginTop:6}}><option>Waiter</option><option>Manager</option></select></label>
