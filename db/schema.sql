@@ -1,3 +1,9 @@
+-- LEGACY DESIGN ONLY — DO NOT APPLY TO THE ACTIVE PRODUCTION DATABASE.
+-- The running app uses lib/schema.ts and the vk_* tables. This file creates a
+-- separate normalized schema and does not migrate existing vk_* records.
+-- Applying it will create a competing data model, not complete the migration.
+-- Keep this file for historical reference until a reviewed migration replaces it.
+
 -- Village Kitchen Manager: PostgreSQL foundation for the Firebase replacement.
 -- Apply to the Neon/Vercel PostgreSQL database only after backing it up.
 CREATE TABLE IF NOT EXISTS branches (
