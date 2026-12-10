@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (lines.some((line: any) => !line.itemId || !line.name || !Number.isInteger(line.qty) || line.qty < 1 || !Number.isFinite(line.price) || line.price < 0)) {
       return NextResponse.json({ error: "One or more order lines are invalid." }, { status: 400 });
     }
-    const amount = lines.reduce((sum: number, line: any) => sum + line.qty * line.price, 0);
+    let amount = lines.reduce((sum: number, line: any) => sum + line.qty * line.price, 0);
     if (!Number.isSafeInteger(Math.round(amount * 100))) {
       return NextResponse.json({ error: "Order total is outside the supported range." }, { status: 400 });
     }
@@ -68,12 +68,23 @@ export async function POST(request: Request) {
     const menu = Array.isArray(data.menu) ? data.menu : [];
     for (const line of lines) {
       const item = menu.find((entry: any) => String(entry.id) === line.itemId);
+      if (!item) throw new Error(`Menu item ${line.itemId} does not exist in this branch.`);
+      if (item.available === false) throw new Error(`${item.name} is currently unavailable.`);
+      // Never trust prices, names or printer stations supplied by a staff device.
+      line.name = String(item.name);
+      line.price = Number(item.price);
+      line.station = item.station === "bar" ? "bar" : "kitchen";
+      if (!Number.isFinite(line.price) || line.price < 0) throw new Error(`Invalid configured price for ${item.name}.`);
       if (item?.trackStock) {
         const available = Number(item.stockQty ?? 0);
         if (available < line.qty) throw new Error(`Insufficient stock for ${item.name}. Only ${available} remaining.`);
         item.stockQty = available - line.qty;
       }
     }
+    amount = lines.reduce((sum: number, line: any) => sum + line.qty * line.price, 0);
+    if (!Number.isSafeInteger(Math.round(amount * 100))) throw new Error("Order total is outside the supported range.");
+    order.lines = lines;
+    order.amount = amount;
     data.menu = menu;
     data.orders = [order, ...orders];
     await client.query(
@@ -90,7 +101,7 @@ export async function POST(request: Request) {
     try { await client.query("ROLLBACK"); } catch {}
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not save order." },
-      { status: 401 },
+      { status: error instanceof Error && error.message.includes("Insufficient stock") ? 409 : error instanceof Error && (error.message.includes("does not exist") || error.message.includes("Invalid configured price")) ? 400 : error instanceof Error && error.message.includes("sign in") ? 401 : error instanceof Error && error.message.includes("permission") ? 403 : 500 },
     );
   } finally {
     client.release();
