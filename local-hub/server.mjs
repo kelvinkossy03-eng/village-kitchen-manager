@@ -21,7 +21,11 @@ const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH || "";
 const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH || "";
 
-if (Boolean(HTTPS_KEY_PATH) !== Boolean(HTTPS_CERT_PATH)) {\n  console.error("Set both HTTPS_KEY_PATH and HTTPS_CERT_PATH, or leave both empty.");\n  process.exit(1);\n}\nif (TOKEN.length < 32) {
+if (Boolean(HTTPS_KEY_PATH) !== Boolean(HTTPS_CERT_PATH)) {
+  console.error("Set both HTTPS_KEY_PATH and HTTPS_CERT_PATH, or leave both empty.");
+  process.exit(1);
+}
+if (TOKEN.length < 32) {
   console.error("HUB_API_TOKEN must be a random secret of at least 32 characters.");
   process.exit(1);
 }
@@ -77,7 +81,8 @@ function ticketText(order, station, lines) {
   for (const line of lines) output.push(line.quantity + " x " + line.item_name, ...(line.guest_number ? ["   Guest " + line.guest_number] : []));
   if (order.note) output.push(divider, "NOTE: " + order.note);
   output.push(divider, "Ticket " + order.id.slice(0, 8), "");
-  return output.join("\n");
+  return output.join("
+");
 }
 const getPrinter = station => station === "bar" ? BAR_PRINTER : KITCHEN_PRINTER;
 async function printJob(jobId) {
