@@ -81,8 +81,7 @@ function ticketText(order, station, lines) {
   for (const line of lines) output.push(line.quantity + " x " + line.item_name, ...(line.guest_number ? ["   Guest " + line.guest_number] : []));
   if (order.note) output.push(divider, "NOTE: " + order.note);
   output.push(divider, "Ticket " + order.id.slice(0, 8), "");
-  return output.join("
-");
+  return output.join("\n");
 }
 const getPrinter = station => station === "bar" ? BAR_PRINTER : KITCHEN_PRINTER;
 async function printJob(jobId) {
