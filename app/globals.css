@@ -275,3 +275,57 @@ td{border-color:#393128!important;color:#d8cdbb!important}
  .content{padding-bottom:82px}
  .mobile-bottom{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+
+/* Reference UI: Village Kitchen clean light menu workspace */
+:root{
+ --ink:#17251e;--muted:#87938c;--line:#e5ebe7;--green:#16865d;--bg:#f5f8f6;--white:#ffffff;
+ color-scheme:light;
+}
+html,body,.app-shell{background:#f5f8f6!important;color:#17251e!important}
+body,button,input,select,textarea{color-scheme:light}
+.sidebar,.topbar,.mobile-bottom{background:#fff!important;border-color:#e7ece9!important}
+.brand-mark,.avatar,.top-avatar,.food-icon,.staff-avatar{background:#e8f5ee!important;color:#16865d!important}
+.brand b,.crumb b,.profile b,.panel h2,.panel-head h2,.flow-heading,.category-price-title b,h1,.stat-value,.hero-sales,.shift-amount{color:#17251e!important}
+.brand span,.branch-label,.nav-label,.crumb,.eyebrow,.subhead,.muted-copy,.panel-head p,.profile span,.stat-top,.stat-foot{color:#87938c!important}
+.nav-item{color:#7c8981!important}
+.nav-item.selected,.mobile-bottom button.active{background:#edf7f1!important;color:#16865d!important}
+.content{background:#f5f8f6!important;color:#17251e!important}
+.stat-card,.panel,.modal,.install-help,.menu-card{background:#fff!important;border-color:#e6ece8!important;color:#17251e!important;box-shadow:0 3px 14px #183b2910!important}
+.category-price-panel{background:#f7faf8!important;border-color:#e5ece7!important}
+.category-price-row,.branch-select,.outline-btn,.search-box,.service-pick,.category-chip,.quick-menu-item,.order-choice,.flow-item,.flow-back,.flow-review,.role-switch,.setting-action,.field-label input,.field-label select,.field-label textarea,.modal input,.modal select,.modal textarea{background:#fff!important;color:#17251e!important;border-color:#e4ebe6!important}
+.category-price-row label,.menu-card>b,.menu-price,.menu-card-actions button{color:#314239!important}
+.category-price-row input,.search-box input{background:#fbfdfb!important;color:#17251e!important;border-color:#e1e9e3!important}
+.primary-btn,.category-price-row button,.install-app-btn{background:#16865d!important;border-color:#16865d!important;color:#fff!important}
+.category-price-row button{background:#e8f5ee!important;color:#167650!important}
+.live-tag,.shift-state.open,.low-tag,.price-unset,.count-pill{background:#edf7f1!important;color:#16865d!important}
+.connection{color:#16865d!important}
+.branch-pill{background:#f0f5f2!important;color:#52665a!important}
+.icon-btn,.outline-btn,.text-btn{color:#53665b!important}
+.table-wrap{border-color:#e5ebe7!important}
+table{color:#26382e!important}
+th{background:#f5f8f6!important;color:#718078!important}
+td{border-color:#e8eeea!important;color:#45564c!important}
+.amount,.order-id{color:#16865d!important}
+.search-box{color:#718078!important}
+.order-choice,.flow-item{background:#fff!important;color:#17251e!important}
+.order-choice:active,.flow-item.selected,.category-chip.active,.service-pick.active{background:#edf7f1!important;border-color:#16865d!important;color:#167650!important}
+.flow-review-line,.order-flow-top,.order-service-row,.modal-head,.detail-row,.detail-line,.detail-total{border-color:#e5ebe7!important}
+.flow-review-line b,.flow-review-line span{color:#314239!important}
+.modal-backdrop,.install-help-backdrop{background:#10251a66!important}
+.modal p,.modal label,.detail-row span{color:#65736a!important}
+.notice,.notice.info,.notice.warning,.toast{background:#f1f8f3!important;border-color:#dcebe1!important;color:#315542!important}
+.footer-note{color:#87938c!important;border-color:#e5ebe7!important}
+.progress{background:#e7eee9!important}
+.progress i{background:#16865d!important}
+.mobile-bottom{box-shadow:0 -5px 20px #183b2910!important}
+.mobile-bottom button{color:#87938c!important}
+.menu-card{border-radius:14px!important}
+.menu-category-group>.panel-head{margin:12px 0 8px!important}
+.menu-grid{gap:12px!important}
+@media(max-width:760px){
+ .topbar{background:#fff!important}
+ .panel,.stat-card{border-radius:16px!important}
+ .content{padding-bottom:82px}
+ .mobile-bottom{padding-bottom:env(safe-area-inset-bottom)}
+}
