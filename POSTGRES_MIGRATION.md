@@ -1,38 +1,44 @@
-# PostgreSQL migration (Firebase replacement)
+# Neon PostgreSQL architecture and migration safety
 
-## Target architecture
-- Vercel hosts the Next.js app and server-side API routes.
-- Neon PostgreSQL, provisioned through the Vercel Marketplace, stores all application records.
-- Server-side sessions and scrypt password/PIN verification replace Firebase Authentication.
-- The browser talks only to authenticated Next.js API routes; database credentials never reach the browser.
-- This is the online/cloud stage. The later restaurant LAN central-server design remains separate: Vercel cannot serve as the local server when internet is unavailable.
+## Active production implementation
 
-## Safety rules
-1. Keep all work on `firebase-foundation`; do not merge or deploy to Production without approval.
-2. Do not remove Firebase code until every page and API has a tested PostgreSQL replacement.
-3. Do not copy or migrate production records until a verified backup and reconciliation plan exist.
-4. Keep the six-digit PIN lockout, hashed PIN storage, role checks, branch isolation, session revocation and audit logging.
-5. Use parameterized SQL only. Never expose `DATABASE_URL` to client code.
-6. Staff POS operations remain unchanged until the replacement endpoints are implemented and tested end-to-end.
+The application currently connects to Neon through `DATABASE_URL` in `lib/db.ts`. Its active application tables are created by `lib/schema.ts`:
 
-## Database setup
-1. In the Vercel project, add a Neon PostgreSQL database from the Marketplace.
-2. Connect it to the **Preview** environment for branch `firebase-foundation` first.
-3. Confirm Vercel provides `DATABASE_URL` to that Preview environment. Do not paste credentials into chat or commit them.
-4. Apply `db/schema.sql` to the new database.
-5. Seed the two branches:
-   - `village-kitchen-1` / Village Kitchen 1
-   - `village-kitchen-2` / Village Kitchen 2
-6. Create the first Director account through a one-time secure seed process; do not hardcode a password or PIN.
+- `vk_users` — Director, Manager and Waiter accounts
+- `vk_workspaces` — branch operational records stored as JSONB
+- `vk_login_attempts` — sign-in throttling
+- `vk_audit_logs` — application audit events
+- `vk_advanced_workspaces` — additional branch operations records
 
-## Migration sequence
-- Stage 1: provision PostgreSQL, add schema and server-only database connection.
-- Stage 2: replace Director and staff authentication with secure database-backed sessions.
-- Stage 3: replace Director staff, branch and menu APIs; move Director reads to PostgreSQL.
-- Stage 4: replace Manager/Waiter operational reads and writes, preserving current screens and workflows.
-- Stage 5: migrate any existing records with counts and financial totals reconciled against the source.
-- Stage 6: test Director, Manager and Waiter permissions, PIN reset, deactivation, orders, payments, inventory, expenses, shifts and audit logs.
-- Stage 7: remove Firebase packages, client SDK, Admin SDK, config, rules and setup docs only after successful cutover and explicit approval.
+The two branch IDs are `village-kitchen-1` and `village-kitchen-2`. Schema initialization creates missing tables and seeds a branch workspace only when that branch row does not already exist.
 
-## Current status
-This commit adds only the PostgreSQL schema and server connection foundation. The running app still uses Firebase until Stages 2–7 are completed. No Firebase data or production settings have been changed.
+## Important: do not run the legacy SQL file
+
+`db/schema.sql` describes an earlier, normalized PostgreSQL design using tables such as `app_users`, `branches`, `menu_items`, and `order_items`. The current application routes do not use that design. Do not apply that file to the production Neon database as part of routine deployment: it does not migrate the active `vk_*` records and would create a second, competing data model.
+
+Do not drop, truncate, rename, or bulk-copy production tables to reconcile these designs. Any future conversion to normalized tables requires a separately reviewed migration, verified Neon backup, row-count and financial-total reconciliation, and a tested rollback plan.
+
+## Required Vercel environment
+
+- `DATABASE_URL` — Neon PostgreSQL connection string (server-only)
+- `AUTH_SECRET` — random secret of at least 32 characters for signed sessions
+- `DIRECTOR_BOOTSTRAP_SECRET` — only needed for the one-time initial Director setup; protect it and remove it after setup
+
+Never paste these secrets into chat, source control, or client-side code.
+
+## Current boundaries and remaining verification
+
+- Director and staff authentication use Neon-backed records and signed HTTP-only sessions.
+- Manager and Waiter workspaces are branch-scoped.
+- New orders are checked against the branch menu and authoritative server prices.
+- The local restaurant hub is a separate SQLite service. Its durable order outbox and printer queue are not yet connected to a verified Neon sync worker.
+- The local hub must not be considered production-ready until its browser-to-hub TLS trust, printer queues, local-first order workflow, cloud sync, duplicate handling, and recovery behavior have been tested on the actual central device and staff devices.
+
+## Release safety checklist
+
+1. Confirm a recent Neon backup and preserve the existing Director account.
+2. Confirm the Vercel Production environment has the correct Neon connection and auth secrets without exposing their values.
+3. Test Director, Manager and Waiter sign-in, PIN change, deactivation, branch isolation and session revocation.
+4. Test menu, orders, payments, inventory, expenses, shifts and audit records against the live database.
+5. Test local hub printing and outbox sync with internet disconnected and restored.
+6. Reconcile order counts and totals across the hub and Neon before enabling real sales.
