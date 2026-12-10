@@ -28,4 +28,4 @@ export function ensureSchema(){if(!ready)ready=(async()=>{
  )`);
  await query("CREATE UNIQUE INDEX IF NOT EXISTS vk_one_director_idx ON vk_users(role) WHERE role='Director'");
  await query("INSERT INTO vk_workspaces(branch_id,data) VALUES ($1,$2::jsonb),($3,$4::jsonb) ON CONFLICT(branch_id) DO NOTHING",["village-kitchen-1",JSON.stringify({orders:[],menu:[],stock:[],staff:[],expenses:[],shifts:[],categoryPrices:{Soup:3500}}),"village-kitchen-2",JSON.stringify({orders:[],menu:[],stock:[],staff:[],expenses:[],shifts:[],categoryPrices:{Soup:3500}})]);
-})();return ready;}
+})();ready=ready.catch((error)=>{ready=null;throw error;});return ready;}
